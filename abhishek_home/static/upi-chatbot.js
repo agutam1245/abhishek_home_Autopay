@@ -9,6 +9,7 @@ const demoFxRate = document.querySelector("#demo-fx-rate");
 const fxBar = demoFxBadge.closest(".fx-bar");
 let selectedMarketCode = null;
 const pendingBotReplies = [];
+const conversation = [];
 let botIsTyping = false;
 
 const markets = [
@@ -17,9 +18,9 @@ const markets = [
     currency: "INR", demoFxRate: "1.00",
     center: [19.076, 72.8777],
     merchants: [
-      { name: "Harbour Demo Cafe", lat: 18.943, lng: 72.8238 },
+      { name: "Harbour Sample Cafe", lat: 18.943, lng: 72.8238 },
       { name: "Bandra Sample Bazaar", lat: 19.0596, lng: 72.8295 },
-      { name: "Gateway UPI Demo Store", lat: 18.922, lng: 72.8347 }
+      { name: "Gateway UPI Sample Store", lat: 18.922, lng: 72.8347 }
     ]
   },
   {
@@ -27,7 +28,7 @@ const markets = [
     currency: "NPR", demoFxRate: "1.60",
     center: [27.7152, 85.3124],
     merchants: [
-      { name: "Himal Demo Cafe", lat: 27.7157, lng: 85.3129 },
+      { name: "Himal Sample Cafe", lat: 27.7157, lng: 85.3129 },
       { name: "Thamel Sample Mart", lat: 27.7116, lng: 85.3174 }
     ]
   },
@@ -36,7 +37,7 @@ const markets = [
     currency: "BTN", demoFxRate: "1.00",
     center: [27.4728, 89.639],
     merchants: [
-      { name: "Mountain Demo Cafe", lat: 27.4732, lng: 89.6394 },
+      { name: "Mountain Sample Cafe", lat: 27.4732, lng: 89.6394 },
       { name: "Clocktower Sample Shop", lat: 27.4708, lng: 89.6398 }
     ]
   },
@@ -45,7 +46,7 @@ const markets = [
     currency: "SGD", demoFxRate: "0.017",
     center: [1.3048, 103.8318],
     merchants: [
-      { name: "Orchard Demo Cafe", lat: 1.3042, lng: 103.8321 },
+      { name: "Orchard Sample Cafe", lat: 1.3042, lng: 103.8321 },
       { name: "Riverfront Sample Shop", lat: 1.2895, lng: 103.8467 }
     ]
   },
@@ -54,7 +55,7 @@ const markets = [
     currency: "AED", demoFxRate: "0.044",
     center: [25.2048, 55.2708],
     merchants: [
-      { name: "Desert Demo Cafe", lat: 25.2051, lng: 55.2712 },
+      { name: "Desert Sample Cafe", lat: 25.2051, lng: 55.2712, offer: "10% off · illustrative only, not redeemable" },
       { name: "Creekside Sample Store", lat: 25.2123, lng: 55.2796 }
     ]
   },
@@ -63,7 +64,7 @@ const markets = [
     currency: "MUR", demoFxRate: "0.55",
     center: [-20.1609, 57.5012],
     merchants: [
-      { name: "Harbour Demo Cafe", lat: -20.1612, lng: 57.5015 },
+      { name: "Harbour Sample Cafe", lat: -20.1612, lng: 57.5015 },
       { name: "Caudan Sample Shop", lat: -20.1588, lng: 57.5005 }
     ]
   },
@@ -72,7 +73,7 @@ const markets = [
     currency: "LKR", demoFxRate: "3.20",
     center: [6.9271, 79.8612],
     merchants: [
-      { name: "Colombo Demo Cafe", lat: 6.9274, lng: 79.8616 },
+      { name: "Colombo Sample Cafe", lat: 6.9274, lng: 79.8616 },
       { name: "Fort Sample Store", lat: 6.9345, lng: 79.8428 }
     ]
   },
@@ -81,20 +82,20 @@ const markets = [
     currency: "EUR", demoFxRate: "0.010",
     center: [48.8566, 2.3522],
     merchants: [
-      { name: "Paris Demo Cafe", lat: 48.8569, lng: 2.3525 },
+      { name: "Paris Sample Cafe", lat: 48.8569, lng: 2.3525 },
       { name: "Rive Sample Market", lat: 48.8602, lng: 2.3376 }
     ]
   }
 ];
 
 const marketCards = {
-  NP: { flag: "🇳🇵", hint: "Explore Kathmandu demo pins" },
-  BT: { flag: "🇧🇹", hint: "Explore Thimphu demo pins" },
-  SG: { flag: "🇸🇬", hint: "Explore Singapore demo pins" },
-  AE: { flag: "🇦🇪", hint: "Explore Dubai demo pins" },
-  MU: { flag: "🇲🇺", hint: "Explore Port Louis demo pins" },
-  LK: { flag: "🇱🇰", hint: "Explore Colombo demo pins" },
-  FR: { flag: "🇫🇷", hint: "Explore Paris demo pins" }
+  NP: { flag: "🇳🇵", hint: "Explore Kathmandu sample pins" },
+  BT: { flag: "🇧🇹", hint: "Explore Thimphu sample pins" },
+  SG: { flag: "🇸🇬", hint: "Explore Singapore sample pins" },
+  AE: { flag: "🇦🇪", hint: "Dubai UPI merchant information" },
+  MU: { flag: "🇲🇺", hint: "Explore Port Louis sample pins" },
+  LK: { flag: "🇱🇰", hint: "Explore Colombo sample pins" },
+  FR: { flag: "🇫🇷", hint: "Explore Paris sample pins" }
 };
 
 const appGuides = [
@@ -333,6 +334,8 @@ function createStepImage(step) {
 }
 
 function addUserMessage(text) {
+  conversation.push({ role: "user", content: text });
+  if (conversation.length > 12) conversation.shift();
   const message = document.createElement("article");
   message.className = "user-message";
   message.append(createTextElement("p", "", text));
@@ -368,12 +371,18 @@ function showNextBotReply() {
 
   botIsTyping = true;
   const indicator = addTypingIndicator();
-  window.setTimeout(() => {
-    indicator.remove();
+  window.setTimeout(async () => {
     const makeReply = pendingBotReplies.shift();
-    if (makeReply) addBotMessage(makeReply());
-    botIsTyping = false;
-    showNextBotReply();
+    try {
+      if (makeReply) addBotMessage(await makeReply());
+    } catch (error) {
+      console.error("Chat response failed", error);
+      addBotMessage({ text: "I couldn't get a reply just now. Please try again shortly." });
+    } finally {
+      indicator.remove();
+      botIsTyping = false;
+      showNextBotReply();
+    }
   }, 420);
 }
 
@@ -416,16 +425,22 @@ function appendPhonePeBrand(content) {
 function appendMerchantList(content, reply) {
   const list = document.createElement("div");
   list.className = "merchant-demo-list";
-  list.append(createTextElement("p", "merchant-demo-warning", "DEMO DATA ONLY · These fictional pins cannot accept payment."));
+  list.append(createTextElement("p", "merchant-demo-warning", "FICTIONAL LOCATIONS · These sample pins are not real merchants and cannot accept payment."));
 
   reply.merchants.forEach((merchant, index) => {
     const row = document.createElement("article");
     row.className = "merchant-demo-row";
-    const origin = reply.origin === "shared location" ? "your shared location" : `${reply.city} demo centre`;
+    const origin = reply.origin === "shared location" ? "your shared location" : `${reply.city} city centre`;
+    const heading = document.createElement("div");
+    heading.className = "merchant-heading";
+    heading.append(createTextElement("strong", "", merchant.name));
+    if (merchant.offer) {
+      heading.append(createTextElement("span", "merchant-offer", merchant.offer));
+    }
     row.append(
       createTextElement("span", "merchant-demo-rank", `${index + 1}`),
-      createTextElement("strong", "", merchant.name),
-      createTextElement("small", "", `${merchant.distanceKm.toFixed(2)} km from ${origin} · dummy merchant`)
+      heading,
+      createTextElement("small", "", `${merchant.distanceKm.toFixed(2)} km from ${origin} · fictional listing`)
     );
     row.append(createTextElement("code", "", `${merchant.lat.toFixed(4)}, ${merchant.lng.toFixed(4)}`));
 
@@ -442,6 +457,18 @@ function appendMerchantList(content, reply) {
 }
 
 function addBotMessage(reply) {
+  const historyText = [
+    reply.text,
+    reply.card && reply.card.title,
+    ...(reply.card && reply.card.lines ? reply.card.lines.filter((line) => !line.startsWith("Your device coordinates:")) : []),
+    ...(reply.steps ? reply.steps.map((step) => `${step.title}: ${step.description}`) : []),
+    ...(reply.merchants ? reply.merchants.map((merchant) => `${merchant.name}, ${merchant.distanceKm.toFixed(2)} km away${merchant.offer ? `; ${merchant.offer}` : ""}`) : [])
+  ].filter(Boolean).join("\n");
+  if (historyText) {
+    conversation.push({ role: "assistant", content: historyText.slice(0, 4000) });
+    if (conversation.length > 12) conversation.shift();
+  }
+
   const message = document.createElement("article");
   message.className = "bot-message";
   const avatar = createTextElement("div", "message-avatar", "N");
@@ -518,7 +545,7 @@ function appendCountryOptions(container) {
     container.append(button);
   });
 
-  const demoButton = createTextElement("button", "try-demo-link", "Try the demo · India / Mumbai");
+  const demoButton = createTextElement("button", "try-demo-link", "Try India · Mumbai");
   demoButton.type = "button";
   demoButton.dataset.chatAction = "select-market";
   demoButton.dataset.marketCode = "IN";
@@ -565,13 +592,13 @@ function updateDemoFxBadge(market = selectedMarket()) {
   fxBar.hidden = !market;
   if (!market) {
     demoFxRate.textContent = "Choose a country";
-    demoFxBadge.setAttribute("aria-label", "Demo exchange rate. Choose a country.");
+    demoFxBadge.setAttribute("aria-label", "Illustrative exchange rate. Choose a country.");
     return;
   }
 
   const rate = `1 INR ≈ ${market.demoFxRate} ${market.currency}`;
   demoFxRate.textContent = rate;
-  demoFxBadge.setAttribute("aria-label", `Dummy, not-live rate for ${market.name}: ${rate}.`);
+  demoFxBadge.setAttribute("aria-label", `Illustrative, not-live rate for ${market.name}: ${rate}.`);
 }
 
 function selectMarket(market) {
@@ -581,20 +608,13 @@ function selectMarket(market) {
     button.setAttribute("aria-pressed", String(button.dataset.marketCode === market.code));
   });
   updateDemoFxBadge(market);
-  updateShortcuts(market);
+  updateShortcuts();
 }
 
-function updateShortcuts(market = selectedMarket()) {
+function updateShortcuts() {
   const prompts = [
-    { label: "PhonePe setup", prompt: "How do I enable PhonePe international UPI?" },
-    { label: "Google Pay setup", prompt: "How do I enable Google Pay international UPI?" },
-    { label: "Paytm setup", prompt: "How do I enable Paytm international UPI?" },
-    { label: "BHIM setup", prompt: "How do I enable BHIM international UPI?" },
-    {
-      label: market ? `${market.city} demo pins` : "Choose a country",
-      prompt: market ? `Show ${market.city} demo merchants` : "Show country options"
-    },
-    { label: market ? "Find nearby demos" : "Find nearby merchants", prompt: "Find nearby merchants" }
+    { label: "Find nearby merchant", prompt: "Find nearby merchants" },
+    { label: "TPAP Activation Guide", prompt: "TPAP Activation Guide" }
   ];
 
   chatShortcuts.replaceChildren(...prompts.map((item) => {
@@ -618,15 +638,20 @@ function marketDemoReply(market, origin, originLabel) {
   const merchants = sortedMerchants(market, origin);
   const nearest = merchants[0];
   const noNearbyDemo = originLabel === "shared location" && nearest.distanceKm > 80;
+  const isDubai = market.code === "AE";
   const text = noNearbyDemo
-    ? `I couldn't find a demo pin within 80 km of your shared coordinates. The closest sample in the ${market.city} directory is ${nearest.distanceKm.toFixed(1)} km away. These are fictional pins, not real businesses or confirmed UPI merchants.`
-    : `Here are the closest sample merchant pins for ${market.city}, ${market.name}, sorted by distance from ${originLabel === "shared location" ? "your shared coordinates" : "the example city centre"}. Names and coordinates are fictional test data; these aren't real places to pay.`;
+    ? `I couldn't find a sample merchant listing within 80 km of your shared coordinates. The closest listing in the ${market.city} directory is ${nearest.distanceKm.toFixed(1)} km away. These are fictional locations, not real businesses or confirmed UPI merchants.`
+    : isDubai
+      ? `Here are Dubai merchant listings, sorted by distance from ${originLabel === "shared location" ? "your shared coordinates" : "the example city centre"}. These locations are fictional and are not verified UPI merchants.`
+      : `Here are the closest sample merchant pins for ${market.city}, ${market.name}, sorted by distance from ${originLabel === "shared location" ? "your shared coordinates" : "the example city centre"}. Names and coordinates are fictional test data; these aren't real places to pay.`;
 
   const userLocationLink = originLabel === "shared location"
     ? [{ label: "Open your shared coordinates in Google Maps ↗", href: mapsUrl(origin[0], origin[1]), external: true }]
     : [];
   const contextLine = market.code === "IN"
     ? "Mumbai pins are domestic UPI examples, not cross-border payments."
+    : isDubai
+    ? "These Dubai listings are fictional examples, not verified businesses."
     : "A country being listed here does not mean every shop or app accepts UPI.";
 
   return {
@@ -635,24 +660,24 @@ function marketDemoReply(market, origin, originLabel) {
     origin: originLabel,
     merchants,
     card: {
-      title: `${market.city} sample directory · ${market.name}`,
+      title: isDubai ? "Dubai merchant information" : `${market.city} sample directory · ${market.name}`,
       lines: [contextLine, "To check a real payment, confirm current country and merchant support in your TPAP and with your bank."],
       links: userLocationLink
     },
-    actions: originLabel === "shared location" ? [] : [{ type: "location", label: "Share my location & sort nearby" }]
+    actions: originLabel === "shared location" ? [] : [{ type: "location", label: "Share your location and find nearest sample merchant" }]
   };
 }
 
 function locationPromptReply(market) {
   return {
-    text: `I can sort the ${market.city} sample directory from your device coordinates. Tap below to let your browser ask for location permission. Your coordinates are used only in this page and aren't sent to a server.`,
+    text: `I can sort the ${market.code === "AE" ? "Dubai merchant listings" : `${market.city} sample directory`} from your device coordinates. Tap below to let your browser ask for location permission. Your coordinates are used only in this page and aren't sent to a server.`,
     card: {
-      title: "Demo listings only",
+      title: "Fictional listings only",
       lines: ["The merchant names and coordinates are fictional and cannot accept payments.", "If you prefer not to share location, I can show pins from the example city centre instead."]
     },
     actions: [
-      { type: "location", label: "Share my location & find nearest demo" },
-      { type: "city-demo", label: `Show ${market.city} sample pins` }
+      { type: "location", label: "Share your location and find nearest sample merchant" },
+      { type: "city-demo", label: market.code === "AE" ? "Dubai merchant information" : `Show ${market.city} sample pins` }
     ]
   };
 }
@@ -706,13 +731,13 @@ function countrySummaryReply(market) {
     card: {
       title: "Cross-Border UPI Transaction Guide",
       lines: [
-        "Examples of markets with UPI QR acceptance announcements include: " + crossBorderMarkets.join(", ") + ". Coverage changes and depends on the TPAP, bank, route, and merchant.",
-        market.code === "IN" ? "Mumbai examples are domestic UPI test data." : `The ${market.city} listings below are fictional, not verified acceptance points.`
+        "Examples of markets where UPI QR support has been announced include: " + crossBorderMarkets.join(", ") + ". Coverage changes and depends on the TPAP, bank, route, and merchant.",
+        market.code === "IN" ? "Mumbai examples are domestic UPI test data." : market.code === "AE" ? "The Dubai listings below are fictional examples, not verified businesses." : `The ${market.city} listings below are fictional, not verified merchant locations.`
       ]
     },
     actions: [
-      { type: "location", label: "Share my location & find nearest demo" },
-      { type: "city-demo", label: `Show ${market.city} sample pins` }
+      { type: "location", label: "Share your location and find nearest sample merchant" },
+      { type: "city-demo", label: market.code === "AE" ? "Dubai merchant information" : `Show ${market.city} sample pins` }
     ]
   };
 }
@@ -729,26 +754,45 @@ function chooseCountryReply() {
     text: "I can help with that. To make the guidance relevant to your trip, which country are you visiting? Choose one below, or ask about TPAP setup without selecting a country.",
     countryChoices: true,
     card: {
-      title: "Demo FX only",
+      title: "Illustrative FX only",
       lines: ["The chat-header exchange value is illustrative, not live, and must not be used for a payment."]
     }
   };
 }
 
-function getReply(question) {
+function tpapActivationGuideReply() {
+  return {
+    text: "Please follow these steps to enable PhonePe and GPay (Google Pay) International UPI.",
+    card: {
+      title: "TPAP Activation Guide",
+      lines: ["Menu names and eligibility can vary by app version, bank, and account. Confirm the current steps in your UPI app and never share your UPI PIN or OTP."],
+      links: [{
+        label: "TechPP activation guide (2024) ↗",
+        href: "https://techpp.com/2024/03/30/enable-upi-international-on-bhim-phonepe-google-pay/",
+        external: true
+      }]
+    }
+  };
+}
+
+function getLocalReply(question) {
   const text = question.toLowerCase();
   const market = findMarket(question);
   const app = findApp(question);
   const enableIntent = /\b(enable|activate|turn on|setup|set up|international option|how to switch)\b/.test(text);
+  const isMarketNameOnly = market && [market.name, market.city, ...market.aliases]
+    .some((name) => name.toLowerCase() === text.trim());
+  const hasMarketContext = market && /\b(upi|payment|merchant|shop|store|nearby|nearest|map|coordinates|pins|qr|fees|exchange|rate|available|travel|visiting|visit|trip|abroad|international)\b/.test(text);
 
-  if (market) selectMarket(market);
+  if (market && (isMarketNameOnly || hasMarketContext)) selectMarket(market);
+  if (/\b(tpap activation guide|activation guide)\b/.test(text)) return tpapActivationGuideReply();
   if (enableIntent || app) return setupReply(app);
 
   if (/\b(show country options|country options|choose (a |another )?country|change country|switch country|which country are you visiting)\b/.test(text)) {
     return countryChoicesReply();
   }
 
-  if (market) {
+  if (market && (isMarketNameOnly || hasMarketContext)) {
     const merchantIntent = /\b(merchants?|stores?|shops?|nearby|nearest|map|coordinates?|pins?|mumbai|bombay)\b/.test(text);
     if (merchantIntent) return marketDemoReply(market, market.center, "city centre");
     return countrySummaryReply(market);
@@ -759,7 +803,7 @@ function getReply(question) {
     return currentMarket ? locationPromptReply(currentMarket) : chooseCountryReply();
   }
 
-  if (/\b(country|countries|where|acceptance|accepted|available|markets)\b/.test(text)) {
+  if (/\b(country options|show countries|which countries (support|accept)|where can i (use|pay with) upi|upi available in which countries)\b/.test(text)) {
     return {
       text: "Choose a country from the options in this chat or type its name. I can show sample pins for India (Mumbai), Nepal, Bhutan, Singapore, the UAE, Mauritius, Sri Lanka, and France.",
       card: {
@@ -771,7 +815,7 @@ function getReply(question) {
 
   if (/\b(nipl|npci|network|cross.border)\b/.test(text)) {
     return {
-      text: "NPCI International Payments Limited (NIPL) is NPCI’s international arm. It works with partners to expand acceptance of Indian payment systems, including UPI, outside India. This independent demo explains the idea; it is not an official NIPL service.",
+      text: "NPCI International Payments Limited (NIPL) is NPCI’s international arm. It works with partners to make Indian payment systems, including UPI, available outside India. This independent guide is informational and is not an official NIPL service.",
       card: {
         title: "What this guide can do",
         lines: ["Explain common TPAP setup steps, show sample country data, and sort fictional merchant pins after you share location. It cannot activate an account or process a payment."],
@@ -792,7 +836,7 @@ function getReply(question) {
 
   if (/\b(pay|payment|scan|qr|how does|how to use)\b/.test(text)) {
     return {
-      text: "At a real participating merchant, scan its supported UPI QR in your TPAP, check the merchant name and amount, review the conversion and fees, then approve in your app. Never use a demo pin from this guide to make a payment.",
+      text: "At a real participating merchant, scan its supported UPI QR in your TPAP, check the merchant name and amount, review the conversion and fees, then approve in your app. Never use a fictional location from this guide to make a payment.",
       card: {
         title: "Safe payment reminder",
         lines: ["Use only the merchant's official QR. Enter your UPI PIN only in your trusted app for a payment you initiated."]
@@ -800,13 +844,39 @@ function getReply(question) {
     };
   }
 
-  return {
-    text: "I can show TPAP enablement steps, country information, and sample merchant pins. Try “Enable PhonePe”, type a country, or ask “Find nearby merchants”.",
-    card: {
-      title: "Your location stays private",
-      lines: ["This page requests device location only after you tap a Share my location button. No location is saved or sent to a server."]
+  return null;
+}
+
+async function requestGeminiReply(messages) {
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages })
+    });
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      throw new Error("The chat service returned an unreadable response.");
     }
-  };
+    if (!response.ok) {
+      throw new Error(payload.error || `Chat request failed (${response.status}).`);
+    }
+    if (typeof payload.reply !== "string" || !payload.reply.trim()) {
+      throw new Error("The chat service returned an empty reply.");
+    }
+    return { text: payload.reply.trim() };
+  } catch (error) {
+    console.error("Gemini chat request failed", error);
+    const detail = error instanceof Error && error.message ? ` ${error.message}` : "";
+    return { text: `I couldn't get an AI reply.${detail} Please try again shortly.` };
+  }
+}
+
+async function getReply(question, messages) {
+  const localReply = getLocalReply(question);
+  return localReply || requestGeminiReply(messages);
 }
 
 function locationErrorMessage(error) {
@@ -819,7 +889,7 @@ function locationErrorMessage(error) {
   if (error.code === 3) {
     return "The location request timed out. Try again when your device has a clearer location signal.";
   }
-  return "Your browser couldn't provide a location. You can still view sample pins from the selected city's demo centre.";
+  return "Your browser couldn't provide a location. You can still view sample pins from the selected city's centre.";
 }
 
 function requestDeviceLocation(button) {
@@ -831,7 +901,7 @@ function requestDeviceLocation(button) {
 
   if (!navigator.geolocation) {
     queueBotReply(() => ({
-      text: "This browser doesn't support location sharing. You can still explore sample pins from the selected city's demo centre."
+      text: "This browser doesn't support location sharing. You can still explore sample pins from the selected city's centre."
     }));
     return;
   }
@@ -843,12 +913,12 @@ function requestDeviceLocation(button) {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       button.disabled = false;
-      button.textContent = "Share my location & find nearest demo";
+      button.textContent = "Share your location and find nearest sample merchant";
       const { latitude, longitude } = position.coords;
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
         || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
         setLocationStatus("Your browser returned invalid coordinates.");
-        addBotMessage({ text: "I couldn't use the coordinates returned by your browser. Please retry or view the city demo pins." });
+        addBotMessage({ text: "I couldn't use the coordinates returned by your browser. Please retry or view the city sample pins." });
         return;
       }
 
@@ -859,7 +929,7 @@ function requestDeviceLocation(button) {
     },
     (error) => {
       button.disabled = false;
-      button.textContent = "Share my location & find nearest demo";
+      button.textContent = "Share your location and find nearest sample merchant";
       const message = locationErrorMessage(error);
       setLocationStatus(message);
       addBotMessage({ text: message });
@@ -872,7 +942,8 @@ function submitQuestion(question) {
   const trimmed = question.trim();
   if (!trimmed) return;
   addUserMessage(trimmed);
-  queueBotReply(() => getReply(trimmed));
+  const messages = conversation.slice(-12);
+  queueBotReply(() => getReply(trimmed, messages));
 }
 
 chatForm.addEventListener("submit", (event) => {

@@ -387,7 +387,26 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
 }
 
-.merchant-demo-row > strong { min-width: 0; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.merchant-heading {
+  display: flex;
+  min-width: 0;
+  grid-column: 2;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.merchant-heading > strong { min-width: 0; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.merchant-offer {
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #fff0dc;
+  color: #713e0e;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .merchant-demo-row > small { grid-column: 2; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .merchant-demo-row > code { grid-column: 2; color: var(--muted); font-family: inherit; font-size: 11px; }
 .merchant-demo-row > a {
@@ -598,6 +617,7 @@ a { color: inherit; text-decoration: none; }
   .country-option[aria-pressed="true"] { background: var(--primary-soft); }
   .country-hint, .chat-footnote .privacy-note { color: var(--muted); }
   .merchant-demo-warning { border-color: #815b38; background: #3b2b1d; color: #ffdbb3; }
+  .merchant-offer { background: #3b2b1d; color: #ffdbb3; }
   .chat-composer { border-color: var(--line); }
   .chat-composer:focus-within { border-color: var(--primary-deep); box-shadow: 0 0 0 3px rgba(194, 186, 255, .14); }
   .chat-composer button, .chat-action, .merchant-demo-row > a { background: #5142b8; color: #fff; }

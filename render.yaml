@@ -8,8 +8,10 @@ services:
     startCommand: gunicorn main:app --bind 0.0.0.0:$PORT
     healthCheckPath: /api/payment-intent
   - type: web
-    name: sd-render
-    runtime: static
+    name: abhishek-render
+    runtime: python
+    plan: free
     rootDir: abhishek_home
-    buildCommand: echo "Static site, no build step required"
-    staticPublishPath: .
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health

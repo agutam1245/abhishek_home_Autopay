@@ -1,32 +1,46 @@
-# Cross-Border UPI Transaction Guide
+# UPI Travel Guide
 
-A lightweight, static chatbot-style guide to NIPL cross-border UPI. It shows
-illustrated TPAP setup steps and fictional Google Maps merchant pins. The
-browser can sort those demo pins using device location after the user taps the
-location-sharing button and grants permission. Mumbai sample merchants are
-domestic UPI demo data.
+A lightweight chatbot for general questions and NIPL cross-border UPI
+information. It shows illustrated TPAP setup steps and fictional Google Maps
+merchant pins. The browser can sort those sample pins using device location
+after the user taps the location-sharing button and grants permission. Mumbai
+sample merchants are domestic UPI examples.
 
 ## Run locally
 
-From the repository root, start Python's static file server:
+Install the chatbot service dependencies from the repository root:
 
 ```powershell
-python -m http.server 8000 --directory abhishek_home
+python -m pip install -r abhishek_home/requirements.txt
 ```
 
-Open <http://127.0.0.1:8000>. The guide requires no backend, API key, or
-third-party JavaScript package.
+Set a Gemini API key in the server environment and start the app:
+
+```powershell
+$env:GEMINI_API_KEY = "your-Gemini-API-key"
+python abhishek_home/server.py
+```
+
+Open <http://127.0.0.1:8000>. The key is used only by the Python server and is
+never sent to the browser. `GEMINI_MODEL` is optional and defaults to
+`gemini-2.5-flash`.
 
 ## Important limitations
 
 - International availability depends on the country, merchant, UPI app, bank,
   account, and payment route. The country examples and app menu paths are
   informational and may change; verify them with your provider.
-- All chatbot merchant names and map coordinates are fictional demo data, not
+- All chatbot merchant names and map coordinates are fictional sample data, not
   actual merchants or payment-accepting locations. The location feature only
   sorts this local sample data; it does not search for real merchants.
+- The displayed 10% discount is illustrative only and cannot be redeemed.
 - The FX badge shows invented sample values, not live exchange rates or amounts
   to use for a payment.
+- Chat questions are sent to Google Gemini through this server. Coordinates
+  from the location-sharing feature are not added to chat context; opening a
+  Google Maps link sends the selected coordinates to Google Maps.
+- Gemini-generated answers can be incomplete or out of date. Confirm payment
+  support, fees, and terms in your UPI app and with your bank.
 - Location is requested only after the visitor taps the button. Coordinates
   are processed in the browser and are not saved or sent to a server. Opening
   a Google Maps link sends the selected map coordinates to Google Maps.
@@ -55,5 +69,7 @@ listing rather than copied into this repository.
 
 ## Deploy to Render
 
-The root `render.yaml` publishes this folder as a static site. Sync the
-repository's Render Blueprint to deploy updates.
+The `abhishek-render` service in the root `render.yaml` serves the chatbot and Gemini
+API from one Python web service. Add `GEMINI_API_KEY` as a secret environment
+variable in the Render dashboard; do not put the key in source control or
+browser code. Set `GEMINI_MODEL` there only if you want to override the default.
