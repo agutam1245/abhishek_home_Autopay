@@ -16,33 +16,6 @@
     <a class="skip-link" href="#chat-panel">Skip to the chatbot</a>
 
     <main class="page-shell">
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-star">✳</span> YOUR FRIENDLY UPI TRAVEL GUIDE</p>
-        <h1 id="page-title">Cross-Border UPI<br><span>Transaction Guide</span></h1>
-        <p class="intro-copy">
-          Ask how to enable international UPI in your TPAP (UPI app), choose a country,
-          or explore sample merchants near your location.
-        </p>
-      </section>
-
-      <section class="country-picker" aria-labelledby="country-picker-title">
-        <div class="country-picker-copy">
-          <p class="country-picker-kicker">START HERE · CHOOSE YOUR DESTINATION</p>
-          <label id="country-picker-title" for="country-select">Country to explore</label>
-          <p id="country-picker-hint">Select a country to see its UPI guide and sample merchants.</p>
-        </div>
-        <select id="country-select" name="country" aria-describedby="country-picker-hint">
-          <option value="IN">India · Mumbai demo</option>
-          <option value="NP">Nepal</option>
-          <option value="BT">Bhutan</option>
-          <option value="SG">Singapore</option>
-          <option value="AE">United Arab Emirates</option>
-          <option value="MU">Mauritius</option>
-          <option value="LK">Sri Lanka</option>
-          <option value="FR">France</option>
-        </select>
-      </section>
-
       <section class="chat-panel" id="chat-panel" aria-label="Cross-Border UPI Transaction Guide chat">
         <header class="chat-header">
           <div class="assistant-avatar" aria-hidden="true">N<span>✳</span></div>
@@ -51,6 +24,10 @@
             <small><span class="online-dot"></span> Ready when you are</small>
           </div>
           <span class="header-caption">NIPL · UPI · TPAP</span>
+          <div class="fx-badge" id="demo-fx-badge" aria-live="polite" aria-label="Demo exchange rate">
+            <span>DEMO FX · NOT LIVE</span>
+            <strong id="demo-fx-rate">Choose a country</strong>
+          </div>
         </header>
         <p class="location-status" id="location-status" role="status" aria-live="polite">Location has not been shared.</p>
 
@@ -59,15 +36,10 @@
             <div class="message-avatar" aria-hidden="true">N</div>
             <div class="message-body">
               <p class="bubble">
-                Hi! I can walk you through TPAP international UPI setup and show
-                nearby <strong>demo</strong> merchant pins. Ask “How do I enable PhonePe?”
-                or type a country such as Nepal.
+                Which country are you visiting? Choose one below to get started.
+                You can ask about PhonePe or another UPI app at any time.
               </p>
-              <div class="welcome-cards" aria-label="Things you can ask">
-                <span><i class="welcome-icon icon-purple">01</i><b>Enable a TPAP</b><small>Step-by-step pictures</small></span>
-                <span><i class="welcome-icon icon-orange">02</i><b>Choose a country</b><small>Explore sample pins</small></span>
-                <span><i class="welcome-icon icon-blue">03</i><b>Share location</b><small>Sort nearby demos</small></span>
-              </div>
+              <div id="initial-country-options"></div>
               <time>Just now</time>
             </div>
           </article>
@@ -76,7 +48,7 @@
         <div class="chat-shortcuts" aria-label="Suggested messages">
           <button type="button" class="shortcut shortcut-purple" data-prompt="How do I enable PhonePe international UPI?">📱 Enable PhonePe</button>
           <button type="button" class="shortcut shortcut-orange" data-prompt="Show Mumbai demo merchants">📍 Mumbai demos</button>
-          <button type="button" class="shortcut shortcut-blue" data-prompt="Find nearby merchants">🌍 Find nearby</button>
+          <button type="button" class="shortcut shortcut-blue" data-prompt="Find nearby merchants">📍 Find nearby</button>
         </div>
 
         <form class="chat-composer" id="chat-form">
@@ -98,10 +70,5 @@
         </div>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <span>Cross-Border UPI Transaction Guide</span>
-      <span><a href="https://www.nipl.com/" target="_blank" rel="noopener noreferrer">About NIPL ↗</a></span>
-    </footer>
   </body>
 </html>

@@ -1,12 +1,15 @@
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatThread = document.querySelector("#chat-thread");
-const countrySelect = document.querySelector("#country-select");
 const locationStatus = document.querySelector("#location-status");
+const demoFxBadge = document.querySelector("#demo-fx-badge");
+const demoFxRate = document.querySelector("#demo-fx-rate");
+let selectedMarketCode = null;
 
 const markets = [
   {
     code: "IN", name: "India", city: "Mumbai", aliases: ["mumbai", "bombay"],
+    currency: "INR", demoFxRate: "1.00",
     center: [19.076, 72.8777],
     merchants: [
       { name: "Harbour Demo Cafe", lat: 18.943, lng: 72.8238 },
@@ -16,6 +19,7 @@ const markets = [
   },
   {
     code: "NP", name: "Nepal", city: "Kathmandu", aliases: [],
+    currency: "NPR", demoFxRate: "1.60",
     center: [27.7152, 85.3124],
     merchants: [
       { name: "Himal Demo Cafe", lat: 27.7157, lng: 85.3129 },
@@ -24,6 +28,7 @@ const markets = [
   },
   {
     code: "BT", name: "Bhutan", city: "Thimphu", aliases: [],
+    currency: "BTN", demoFxRate: "1.00",
     center: [27.4728, 89.639],
     merchants: [
       { name: "Mountain Demo Cafe", lat: 27.4732, lng: 89.6394 },
@@ -32,6 +37,7 @@ const markets = [
   },
   {
     code: "SG", name: "Singapore", city: "Singapore", aliases: [],
+    currency: "SGD", demoFxRate: "0.017",
     center: [1.3048, 103.8318],
     merchants: [
       { name: "Orchard Demo Cafe", lat: 1.3042, lng: 103.8321 },
@@ -40,6 +46,7 @@ const markets = [
   },
   {
     code: "AE", name: "United Arab Emirates", city: "Dubai", aliases: ["uae", "dubai"],
+    currency: "AED", demoFxRate: "0.044",
     center: [25.2048, 55.2708],
     merchants: [
       { name: "Desert Demo Cafe", lat: 25.2051, lng: 55.2712 },
@@ -48,6 +55,7 @@ const markets = [
   },
   {
     code: "MU", name: "Mauritius", city: "Port Louis", aliases: [],
+    currency: "MUR", demoFxRate: "0.55",
     center: [-20.1609, 57.5012],
     merchants: [
       { name: "Harbour Demo Cafe", lat: -20.1612, lng: 57.5015 },
@@ -56,6 +64,7 @@ const markets = [
   },
   {
     code: "LK", name: "Sri Lanka", city: "Colombo", aliases: [],
+    currency: "LKR", demoFxRate: "3.20",
     center: [6.9271, 79.8612],
     merchants: [
       { name: "Colombo Demo Cafe", lat: 6.9274, lng: 79.8616 },
@@ -64,6 +73,7 @@ const markets = [
   },
   {
     code: "FR", name: "France", city: "Paris", aliases: [],
+    currency: "EUR", demoFxRate: "0.010",
     center: [48.8566, 2.3522],
     merchants: [
       { name: "Paris Demo Cafe", lat: 48.8569, lng: 2.3525 },
@@ -73,7 +83,7 @@ const markets = [
 ];
 
 const appGuides = [
-  { name: "PhonePe", aliases: [], path: "Profile → Payment methods / UPI settings → UPI International" },
+  { name: "PhonePe", aliases: [], path: "Profile picture → Payment Settings → UPI International → Activate an eligible bank account" },
   { name: "Google Pay", aliases: ["gpay"], path: "Profile picture → Bank account / UPI settings → UPI International" },
   { name: "Paytm", aliases: [], path: "Profile or UPI & Payment Settings → UPI International" },
   { name: "BHIM", aliases: [], path: "Look for UPI Global / international payments" }
@@ -96,6 +106,27 @@ const enableSteps = [
     title: "Enable your bank account",
     description: "Select an eligible account and approve the in-app prompt.",
     alt: "Illustration of enabling a linked bank account",
+    type: "account"
+  }
+];
+
+const phonePeSteps = [
+  {
+    title: "Open PhonePe settings",
+    description: "Tap your profile picture, then open Payment Settings.",
+    alt: "Illustration of the PhonePe profile and Payment Settings path",
+    type: "profile"
+  },
+  {
+    title: "Choose UPI International",
+    description: "Open UPI International and select an eligible linked bank account.",
+    alt: "Illustration of the UPI International setting",
+    type: "international"
+  },
+  {
+    title: "Activate the account",
+    description: "Tap Activate and confirm using your UPI PIN inside PhonePe.",
+    alt: "Illustration of confirming international UPI for a bank account",
     type: "account"
   }
 ];
@@ -174,6 +205,19 @@ function appendAnswerCard(content, cardData) {
   content.append(card);
 }
 
+function appendPhonePeBrand(content) {
+  const brand = document.createElement("div");
+  brand.className = "guide-brand";
+  const logo = document.createElement("img");
+  logo.src = "static/phonepe-logo.svg";
+  logo.alt = "PhonePe wordmark";
+  brand.append(
+    logo,
+    createTextElement("span", "", "PhonePe TPAP · The step illustrations below are original guides, not app screenshots.")
+  );
+  content.append(brand);
+}
+
 function appendMerchantList(content, reply) {
   const list = document.createElement("div");
   list.className = "merchant-demo-list";
@@ -212,6 +256,12 @@ function addBotMessage(reply) {
   content.className = "message-body";
   content.append(createTextElement("p", "bubble", reply.text));
 
+  if (reply.phonePeBrand) appendPhonePeBrand(content);
+  if (reply.countryChoices) {
+    const choices = document.createElement("div");
+    appendCountryOptions(choices);
+    content.append(choices);
+  }
   if (reply.card) appendAnswerCard(content, reply.card);
 
   if (reply.steps) {
@@ -249,6 +299,22 @@ function addBotMessage(reply) {
   chatThread.scrollTop = chatThread.scrollHeight;
 }
 
+function appendCountryOptions(container) {
+  container.className = "country-options";
+  container.setAttribute("role", "group");
+  container.setAttribute("aria-label", "Choose the country you're visiting");
+
+  markets.forEach((market) => {
+    const label = market.code === "IN" ? "India · Mumbai demo" : market.name;
+    const button = createTextElement("button", "country-option", label);
+    button.type = "button";
+    button.dataset.chatAction = "select-market";
+    button.dataset.marketCode = market.code;
+    button.setAttribute("aria-pressed", String(market.code === selectedMarketCode));
+    container.append(button);
+  });
+}
+
 function mapsUrl(latitude, longitude) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${latitude},${longitude}`)}`;
 }
@@ -277,11 +343,27 @@ function findApp(text) {
 }
 
 function selectedMarket() {
-  return markets.find((market) => market.code === countrySelect.value) || markets[0];
+  return markets.find((market) => market.code === selectedMarketCode) || null;
+}
+
+function updateDemoFxBadge(market = selectedMarket()) {
+  if (!market) {
+    demoFxRate.textContent = "Choose a country";
+    demoFxBadge.setAttribute("aria-label", "Demo exchange rate. Choose a country.");
+    return;
+  }
+
+  const rate = `1 INR ≈ ${market.demoFxRate} ${market.currency}`;
+  demoFxRate.textContent = rate;
+  demoFxBadge.setAttribute("aria-label", `Dummy, not-live rate for ${market.name}: ${rate}.`);
 }
 
 function selectMarket(market) {
-  countrySelect.value = market.code;
+  selectedMarketCode = market.code;
+  document.querySelectorAll(".country-option").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.marketCode === market.code));
+  });
+  updateDemoFxBadge(market);
 }
 
 function sortedMerchants(market, origin) {
@@ -337,19 +419,33 @@ function locationPromptReply(market) {
 }
 
 function setupReply(app) {
+  const isPhonePe = app && app.name === "PhonePe";
   const appText = app
     ? `For ${app.name}, look for this starting point: ${app.path}.`
     : "The exact menus vary by TPAP. In your UPI app, open Profile or Settings and look for UPI International, UPI Global, or International payments.";
 
   return {
     text: `${appText} The pictures show a general flow; follow the current prompts in your own app and bank.`,
-    steps: enableSteps,
+    phonePeBrand: isPhonePe,
+    steps: isPhonePe ? phonePeSteps : enableSteps,
     card: {
-      title: "Before you travel",
-      lines: [
-        "International UPI must be available for your specific app, bank, account, and destination.",
-        "Only enter your UPI PIN inside your trusted app to approve a payment you initiated. Never share your PIN or OTP."
-      ]
+      title: isPhonePe ? "PhonePe international UPI" : "Before you travel",
+      lines: isPhonePe
+        ? [
+          "PhonePe's official terms say activation uses your UPI PIN and automatically turns off after 3 months by default.",
+          "Eligibility and availability depend on PhonePe, your bank account, destination, and merchant. This guide is independent and not an official PhonePe service."
+        ]
+        : [
+          "International UPI must be available for your specific app, bank, account, and destination.",
+          "Only enter your UPI PIN inside your trusted app to approve a payment you initiated. Never share your PIN or OTP."
+        ],
+      links: isPhonePe
+        ? [
+          { label: "PhonePe UPI terms ↗", href: "https://www.phonepe.com/terms-conditions/upi/", external: true },
+          { label: "PhonePe app and current screenshots ↗", href: "https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN", external: true },
+          { label: "Menu-path reference (India TV, 2024) ↗", href: "https://www.indiatvnews.com/technology/news/how-to-activate-upi-international-on-phonepe-google-pay-and-bhim-a-step-by-step-guide-2024-03-28-923535", external: true }
+        ]
+        : []
     }
   };
 }
@@ -372,6 +468,24 @@ function countrySummaryReply(market) {
   };
 }
 
+function countryChoicesReply() {
+  return {
+    text: "Which country are you visiting? Select an option below.",
+    countryChoices: true
+  };
+}
+
+function chooseCountryReply() {
+  return {
+    text: "Tell me which country you're visiting first. Choose an option below, or ask about TPAP setup without selecting a country.",
+    countryChoices: true,
+    card: {
+      title: "Demo FX only",
+      lines: ["The chat-header exchange value is illustrative, not live, and must not be used for a payment."]
+    }
+  };
+}
+
 function getReply(question) {
   const text = question.toLowerCase();
   const market = findMarket(question);
@@ -381,6 +495,10 @@ function getReply(question) {
   if (market) selectMarket(market);
   if (enableIntent || app) return setupReply(app);
 
+  if (/\b(show country options|country options|choose (a |another )?country|change country|switch country|which country are you visiting)\b/.test(text)) {
+    return countryChoicesReply();
+  }
+
   if (market) {
     const merchantIntent = /\b(merchant|store|shop|nearby|nearest|map|coordinate|mumbai|bombay)\b/.test(text);
     if (merchantIntent) return marketDemoReply(market, market.center, "city centre");
@@ -388,12 +506,13 @@ function getReply(question) {
   }
 
   if (/\b(nearby|nearest|near me|my location|coordinates|gps|find merchants)\b/.test(text)) {
-    return locationPromptReply(selectedMarket());
+    const currentMarket = selectedMarket();
+    return currentMarket ? locationPromptReply(currentMarket) : chooseCountryReply();
   }
 
   if (/\b(country|countries|where|acceptance|accepted|available|markets)\b/.test(text)) {
     return {
-      text: "Choose a country from the menu above or type its name. I can show sample pins for India (Mumbai), Nepal, Bhutan, Singapore, the UAE, Mauritius, Sri Lanka, and France.",
+      text: "Choose a country from the options in this chat or type its name. I can show sample pins for India (Mumbai), Nepal, Bhutan, Singapore, the UAE, Mauritius, Sri Lanka, and France.",
       card: {
         title: "A quick availability note",
         lines: ["These are informational examples, not a live list of merchants. Check your TPAP and bank for current country support."]
@@ -433,7 +552,7 @@ function getReply(question) {
   }
 
   return {
-    text: "I can show TPAP enablement steps, country information, and sample merchant pins. Try “Enable PhonePe”, type “Mumbai”, or ask “Find nearby merchants”.",
+    text: "I can show TPAP enablement steps, country information, and sample merchant pins. Try “Enable PhonePe”, type a country, or ask “Find nearby merchants”.",
     card: {
       title: "Your location stays private",
       lines: ["This page requests device location only after you tap a Share my location button. No location is saved or sent to a server."]
@@ -455,6 +574,12 @@ function locationErrorMessage(error) {
 }
 
 function requestDeviceLocation(button) {
+  const market = selectedMarket();
+  if (!market) {
+    addBotMessage(chooseCountryReply());
+    return;
+  }
+
   if (!navigator.geolocation) {
     addBotMessage({
       text: "This browser doesn't support location sharing. You can still explore sample pins from the selected city's demo centre."
@@ -478,7 +603,6 @@ function requestDeviceLocation(button) {
         return;
       }
 
-      const market = selectedMarket();
       locationStatus.textContent = `Location shared for this search only · ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
       const reply = marketDemoReply(market, [latitude, longitude], "shared location");
       reply.card.lines.unshift(`Your device coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}. They remain in this page unless you open a map link.`);
@@ -509,14 +633,10 @@ chatForm.addEventListener("submit", (event) => {
   chatInput.focus();
 });
 
+appendCountryOptions(document.querySelector("#initial-country-options"));
+
 document.querySelectorAll(".shortcut").forEach((button) => {
   button.addEventListener("click", () => submitQuestion(button.dataset.prompt));
-});
-
-countrySelect.addEventListener("change", () => {
-  const market = selectedMarket();
-  locationStatus.textContent = "Location has not been shared.";
-  addBotMessage(countrySummaryReply(market));
 });
 
 chatThread.addEventListener("click", (event) => {
@@ -524,10 +644,23 @@ chatThread.addEventListener("click", (event) => {
   const button = target ? target.closest("[data-chat-action]") : null;
   if (!button) return;
 
-  if (button.dataset.chatAction === "location") {
+  if (button.dataset.chatAction === "select-market") {
+    const market = markets.find((item) => item.code === button.dataset.marketCode);
+    if (!market) return;
+    selectMarket(market);
+    locationStatus.textContent = "Location has not been shared.";
+    addUserMessage(`I'm visiting ${market.name}.`);
+    addBotMessage(countrySummaryReply(market));
+  } else if (button.dataset.chatAction === "location") {
     requestDeviceLocation(button);
   } else if (button.dataset.chatAction === "city-demo") {
     const market = selectedMarket();
-    addBotMessage(marketDemoReply(market, market.center, "city centre"));
+    if (market) {
+      addBotMessage(marketDemoReply(market, market.center, "city centre"));
+    } else {
+      addBotMessage(chooseCountryReply());
+    }
   }
 });
+
+updateDemoFxBadge();

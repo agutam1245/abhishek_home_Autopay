@@ -25,12 +25,29 @@ third-party JavaScript package.
 - All chatbot merchant names and map coordinates are fictional demo data, not
   actual merchants or payment-accepting locations. The location feature only
   sorts this local sample data; it does not search for real merchants.
+- The FX badge shows invented sample values, not live exchange rates or amounts
+  to use for a payment.
 - Location is requested only after the visitor taps the button. Coordinates
   are processed in the browser and are not saved or sent to a server. Opening
   a Google Maps link sends the selected map coordinates to Google Maps.
 - Mumbai samples represent domestic UPI examples, not cross-border payments.
 - This guide does not initiate, route, or confirm payments. Never share a UPI
   PIN, OTP, password, or bank credentials in a chat.
+
+## PhonePe guide sources and images
+
+The PhonePe setup flow is summarized from [PhonePe's UPI terms](https://www.phonepe.com/terms-conditions/upi/)
+and this [menu-path reference published by India TV in 2024](https://www.indiatvnews.com/technology/news/how-to-activate-upi-international-on-phonepe-google-pay-and-bhim-a-step-by-step-guide-2024-03-28-923535).
+Menu names and eligibility can change; verify them in the current app. The
+current PhonePe listing and its screenshots are available on
+[Google Play](https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN).
+
+`static/phonepe-logo.svg` is the PhonePe wordmark from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:PhonePe_Logo.svg),
+identified there as a public-domain text logo; the PhonePe trademark remains
+with its owner. The step illustrations in this guide are original diagrams,
+not screenshots. Proprietary app screenshots are linked to their official
+listing rather than copied into this repository.
 
 ## Deploy to Render
 
