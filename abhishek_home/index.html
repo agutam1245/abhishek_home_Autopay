@@ -9,6 +9,9 @@
     >
     <meta name="theme-color" content="#f4f4ff">
     <title>Cross-Border UPI Transaction Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="static/upi-chatbot.css">
     <script src="static/upi-chatbot.js" defer></script>
   </head>
@@ -18,26 +21,27 @@
     <main class="page-shell">
       <section class="chat-panel" id="chat-panel" aria-label="Cross-Border UPI Transaction Guide chat">
         <header class="chat-header">
-          <div class="assistant-avatar" aria-hidden="true">N<span>✳</span></div>
+          <div class="assistant-avatar" aria-hidden="true"><span>U</span><i>✳</i></div>
           <div class="assistant-heading">
-            <strong>Transaction Guide Assistant</strong>
-            <small><span class="online-dot"></span> Ready when you are</small>
-          </div>
-          <span class="header-caption">NIPL · UPI · TPAP</span>
-          <div class="fx-badge" id="demo-fx-badge" aria-live="polite" aria-label="Demo exchange rate">
-            <span>DEMO FX · NOT LIVE</span>
-            <strong id="demo-fx-rate">Choose a country</strong>
+            <strong>UPI Travel Guide</strong>
+            <small><span class="online-dot"></span>Ready</small>
           </div>
         </header>
-        <p class="location-status" id="location-status" role="status" aria-live="polite">Location has not been shared.</p>
+        <div class="fx-bar" hidden>
+          <span class="fx-description">Illustrative conversion</span>
+          <div class="fx-badge" id="demo-fx-badge" aria-live="polite" aria-label="Demo exchange rate">
+            <span>DEMO RATE · NOT LIVE</span>
+            <strong id="demo-fx-rate">Choose a country</strong>
+          </div>
+        </div>
+        <p class="location-status" id="location-status" role="status" aria-live="polite" hidden></p>
 
         <div class="chat-thread" id="chat-thread" aria-live="polite" aria-label="Chat messages">
           <article class="bot-message">
             <div class="message-avatar" aria-hidden="true">N</div>
             <div class="message-body">
               <p class="bubble">
-                Which country are you visiting? Choose one below to get started.
-                You can ask about PhonePe or another UPI app at any time.
+                👋 Hi! I'll help you pay with UPI abroad. Where are you headed?
               </p>
               <div id="initial-country-options"></div>
               <time>Just now</time>
@@ -45,28 +49,30 @@
           </article>
         </div>
 
-        <div class="chat-shortcuts" aria-label="Suggested messages">
-          <button type="button" class="shortcut shortcut-purple" data-prompt="How do I enable PhonePe international UPI?">📱 Enable PhonePe</button>
-          <button type="button" class="shortcut shortcut-orange" data-prompt="Show Mumbai demo merchants">📍 Mumbai demos</button>
-          <button type="button" class="shortcut shortcut-blue" data-prompt="Find nearby merchants">📍 Find nearby</button>
-        </div>
-
-        <form class="chat-composer" id="chat-form">
-          <label class="sr-only" for="chat-input">Type a question, TPAP, or country</label>
-          <input
-            id="chat-input"
-            name="question"
-            type="text"
-            maxlength="240"
-            autocomplete="off"
-            placeholder="Ask a question or type a country…"
-            required
-          >
-          <button type="submit" aria-label="Send message"><span>Send</span><b aria-hidden="true">↑</b></button>
-        </form>
-        <div class="chat-footnote">
-          <span aria-hidden="true">🔒</span>
-          <p>Location is requested only when you tap <strong>Share my location</strong>. It stays in this browser.</p>
+        <div class="composer-dock">
+          <div class="chat-shortcuts" aria-label="Suggested messages"></div>
+          <form class="chat-composer" id="chat-form">
+            <label class="sr-only" for="chat-input">Type a question, TPAP, or country</label>
+            <input
+              id="chat-input"
+              name="question"
+              type="text"
+              maxlength="240"
+              autocomplete="off"
+              placeholder="e.g. Enable UPI in Singapore"
+              required
+            >
+            <button type="submit" aria-label="Send message" disabled>
+              <span class="sr-only">Send message</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </form>
+          <div class="chat-footnote">
+            <p><strong>Demo data only.</strong> Merchant names, locations and rates are illustrative. Confirm support, fees and terms in your UPI app and with your bank.</p>
+            <p class="privacy-note">Your location is requested only when you tap “Share my location” and stays in this browser.</p>
+          </div>
         </div>
       </section>
     </main>

@@ -34,13 +34,17 @@ third-party JavaScript package.
 - This guide does not initiate, route, or confirm payments. Never share a UPI
   PIN, OTP, password, or bank credentials in a chat.
 
-## PhonePe guide sources and images
+## UPI activation sources and images
 
-The PhonePe setup flow is summarized from [PhonePe's UPI terms](https://www.phonepe.com/terms-conditions/upi/)
-and this [menu-path reference published by India TV in 2024](https://www.indiatvnews.com/technology/news/how-to-activate-upi-international-on-phonepe-google-pay-and-bhim-a-step-by-step-guide-2024-03-28-923535).
-Menu names and eligibility can change; verify them in the current app. The
-current PhonePe listing and its screenshots are available on
-[Google Play](https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN).
+The PhonePe, Google Pay, and BHIM activation guides link to this
+[TechPP setup reference from 2024](https://techpp.com/2024/03/30/enable-upi-international-on-bhim-phonepe-google-pay/).
+The steps in this project are concise original summaries, not copied article
+text or screenshots. PhonePe activation details also reference
+[PhonePe's UPI terms](https://www.phonepe.com/terms-conditions/upi/).
+The PhonePe guide states that UPI International stays enabled for 90 days,
+then disables automatically; verify the current duration and eligibility in
+the app. Menu names can change. The current PhonePe listing and its screenshots
+are available on [Google Play](https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN).
 
 `static/phonepe-logo.svg` is the PhonePe wordmark from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:PhonePe_Logo.svg),

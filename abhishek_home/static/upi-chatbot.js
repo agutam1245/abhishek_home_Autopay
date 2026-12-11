@@ -1,10 +1,15 @@
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatThread = document.querySelector("#chat-thread");
+const chatShortcuts = document.querySelector(".chat-shortcuts");
+const sendButton = chatForm.querySelector('button[type="submit"]');
 const locationStatus = document.querySelector("#location-status");
 const demoFxBadge = document.querySelector("#demo-fx-badge");
 const demoFxRate = document.querySelector("#demo-fx-rate");
+const fxBar = demoFxBadge.closest(".fx-bar");
 let selectedMarketCode = null;
+const pendingBotReplies = [];
+let botIsTyping = false;
 
 const markets = [
   {
@@ -82,54 +87,140 @@ const markets = [
   }
 ];
 
+const marketCards = {
+  NP: { flag: "🇳🇵", hint: "Explore Kathmandu demo pins" },
+  BT: { flag: "🇧🇹", hint: "Explore Thimphu demo pins" },
+  SG: { flag: "🇸🇬", hint: "Explore Singapore demo pins" },
+  AE: { flag: "🇦🇪", hint: "Explore Dubai demo pins" },
+  MU: { flag: "🇲🇺", hint: "Explore Port Louis demo pins" },
+  LK: { flag: "🇱🇰", hint: "Explore Colombo demo pins" },
+  FR: { flag: "🇫🇷", hint: "Explore Paris demo pins" }
+};
+
 const appGuides = [
-  { name: "PhonePe", aliases: [], path: "Profile picture → Payment Settings → UPI International → Activate an eligible bank account" },
-  { name: "Google Pay", aliases: ["gpay"], path: "Profile picture → Bank account / UPI settings → UPI International" },
+  { name: "PhonePe", aliases: [], path: "Latest app → profile picture (top-left) → scroll to UPI International", source: "techpp" },
+  { name: "Google Pay", aliases: ["gpay"], path: "Profile picture (top-right) → Bank account → select an account → Manage international payments → enable Pay with UPI International → confirm with your 6-digit UPI PIN", source: "techpp" },
   { name: "Paytm", aliases: [], path: "Profile or UPI & Payment Settings → UPI International" },
-  { name: "BHIM", aliases: [], path: "Look for UPI Global / international payments" }
+  { name: "BHIM", aliases: [], path: "Open UPI Global / international payments", source: "techpp" }
 ];
 
 const enableSteps = [
   {
-    title: "Open your TPAP",
-    description: "Open your UPI app and tap Profile or Settings.",
+    title: "Open your UPI app",
+    description: "Go to your profile, bank account, or payment settings.",
     alt: "Illustration of opening a UPI app profile",
     type: "profile"
   },
   {
-    title: "Find international UPI",
-    description: "Choose UPI International, UPI Global, or a similar option.",
+    title: "Find UPI International",
+    description: "Choose UPI International, UPI Global, or the equivalent option.",
     alt: "Illustration of the international UPI menu option",
     type: "international"
   },
   {
-    title: "Enable your bank account",
-    description: "Select an eligible account and approve the in-app prompt.",
-    alt: "Illustration of enabling a linked bank account",
-    type: "account"
+    title: "Activate an eligible account",
+    description: "Select your linked account and complete the activation in your UPI app.",
+    alt: "Original illustration of activating an eligible bank account in a UPI app",
+    type: "activate"
   }
 ];
 
 const phonePeSteps = [
   {
-    title: "Open PhonePe settings",
-    description: "Tap your profile picture, then open Payment Settings.",
-    alt: "Illustration of the PhonePe profile and Payment Settings path",
-    type: "profile"
+    title: "Open your PhonePe profile",
+    description: "Launch the latest PhonePe app and tap your profile picture in the top-left corner.",
+    alt: "Original diagram pointing to the top-left profile picture in a phone app",
+    type: "profile-top-left"
   },
   {
-    title: "Choose UPI International",
-    description: "Open UPI International and select an eligible linked bank account.",
-    alt: "Illustration of the UPI International setting",
+    title: "Select UPI International",
+    description: "Scroll down in the profile area and tap UPI International.",
+    alt: "Original diagram highlighting the UPI International menu option",
     type: "international"
   },
   {
-    title: "Activate the account",
-    description: "Tap Activate and confirm using your UPI PIN inside PhonePe.",
-    alt: "Illustration of confirming international UPI for a bank account",
-    type: "account"
+    title: "Check the 90-day activation",
+    description: "PhonePe says UPI International stays enabled for 90 days, then switches off automatically.",
+    alt: "Original diagram showing international UPI active for 90 days with automatic expiry",
+    type: "duration"
   }
 ];
+
+const googlePaySteps = [
+  {
+    title: "Open your Google Pay profile",
+    description: "Launch Google Pay and tap your profile picture at the top-right.",
+    alt: "Original diagram pointing to the top-right profile picture in a phone app",
+    type: "profile-top-right"
+  },
+  {
+    title: "Choose your bank account",
+    description: "Tap Bank account, then select the account you want to use for international UPI.",
+    alt: "Original diagram highlighting a bank account in an app",
+    type: "bank-account"
+  },
+  {
+    title: "Manage international payments",
+    description: "Choose Manage international payments for the selected bank account.",
+    alt: "Original diagram highlighting the Manage international payments option",
+    type: "manage-international"
+  },
+  {
+    title: "Enable UPI International",
+    description: "Turn on Pay with UPI International and enter your 6-digit UPI PIN in Google Pay to confirm.",
+    alt: "Original diagram showing the international UPI toggle and secure in-app PIN confirmation",
+    type: "pin-confirmation"
+  }
+];
+
+const paytmSteps = [
+  {
+    title: "Open UPI settings",
+    description: "Open your profile or UPI & Payment Settings in Paytm.",
+    alt: "Original illustration of opening Paytm UPI settings",
+    type: "profile"
+  },
+  {
+    title: "Find UPI International",
+    description: "Choose UPI International and select an eligible linked bank account.",
+    alt: "Original illustration of selecting UPI International in Paytm",
+    type: "international"
+  },
+  {
+    title: "Activate in Paytm",
+    description: "Tap Activate and complete the confirmation shown in Paytm.",
+    alt: "Original illustration of activating UPI International in Paytm",
+    type: "activate"
+  }
+];
+
+const bhimSteps = [
+  {
+    title: "Open BHIM settings",
+    description: "Open BHIM and find UPI Global or international payments.",
+    alt: "Original illustration of opening international payment settings in BHIM",
+    type: "profile"
+  },
+  {
+    title: "Select a linked account",
+    description: "Choose an eligible bank account and review the options shown in the app.",
+    alt: "Original illustration of selecting a linked bank account",
+    type: "international"
+  },
+  {
+    title: "Activate in BHIM",
+    description: "Follow BHIM's activation prompts and approve only inside the app.",
+    alt: "Original illustration of activating international UPI in BHIM",
+    type: "activate"
+  }
+];
+
+const appActivationSteps = {
+  PhonePe: phonePeSteps,
+  "Google Pay": googlePaySteps,
+  Paytm: paytmSteps,
+  BHIM: bhimSteps
+};
 
 function createTextElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -155,7 +246,25 @@ function createStepImage(step) {
   addSvgElement(svg, "rect", { x: 48, y: 13, width: 44, height: 7, rx: 2, fill: "#efedff" });
   addSvgElement(svg, "circle", { cx: 70, cy: 8, r: 1.5, fill: "#aaa6d2" });
 
-  if (step.type === "profile") {
+  if (step.type === "profile-top-left") {
+    addSvgElement(svg, "rect", { x: 48, y: 13, width: 44, height: 12, rx: 2, fill: "#3b2bb5" });
+    addSvgElement(svg, "circle", { cx: 56, cy: 19, r: 3.5, fill: "#fff" });
+    addSvgElement(svg, "path", { d: "M51 24c1-3 9-3 10 0", fill: "#fff" });
+    addSvgElement(svg, "path", { d: "M76 45 60 27", fill: "none", stroke: "#ff8a1f", "stroke-width": 3, "stroke-linecap": "round" });
+    addSvgElement(svg, "path", { d: "m55 22 7 2-4 5", fill: "#ff8a1f" });
+    addSvgElement(svg, "rect", { x: 52, y: 34, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+    addSvgElement(svg, "rect", { x: 52, y: 49, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+    addSvgElement(svg, "rect", { x: 52, y: 64, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+  } else if (step.type === "profile-top-right") {
+    addSvgElement(svg, "rect", { x: 48, y: 13, width: 44, height: 12, rx: 2, fill: "#252331" });
+    addSvgElement(svg, "rect", { x: 52, y: 17, width: 22, height: 4, rx: 2, fill: "#686579" });
+    addSvgElement(svg, "circle", { cx: 84, cy: 19, r: 4, fill: "#d8d4ff" });
+    addSvgElement(svg, "path", { d: "M60 46 79 27", fill: "none", stroke: "#ff8a1f", "stroke-width": 3, "stroke-linecap": "round" });
+    addSvgElement(svg, "path", { d: "m83 23-2 7-5-5", fill: "#ff8a1f" });
+    addSvgElement(svg, "rect", { x: 52, y: 37, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+    addSvgElement(svg, "rect", { x: 52, y: 52, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+    addSvgElement(svg, "rect", { x: 52, y: 67, width: 36, height: 8, rx: 3, fill: "#f1f0fa" });
+  } else if (step.type === "profile") {
     addSvgElement(svg, "circle", { cx: 70, cy: 35, r: 8, fill: "#dedaff" });
     addSvgElement(svg, "path", { d: "M56 54c2-9 26-9 28 0", fill: "#dedaff" });
     addSvgElement(svg, "rect", { x: 53, y: 62, width: 34, height: 13, rx: 4, fill: "#fff0e6", stroke: "#f4c3a6" });
@@ -168,6 +277,50 @@ function createStepImage(step) {
     addSvgElement(svg, "text", { x: 70, y: 59, "text-anchor": "middle", fill: "#26745f", "font-size": 4.5, "font-family": "sans-serif" }, "INTERNATIONAL");
     addSvgElement(svg, "path", { d: "m83 50 3 3 4-5", fill: "none", stroke: "#328d71", "stroke-width": 1.5 });
     addSvgElement(svg, "rect", { x: 53, y: 70, width: 34, height: 5, rx: 2, fill: "#f1f0fa" });
+  } else if (step.type === "bank-account") {
+    addSvgElement(svg, "text", { x: 54, y: 29, fill: "#565778", "font-size": 4.5, "font-family": "sans-serif" }, "PAYMENT METHODS");
+    addSvgElement(svg, "rect", { x: 50, y: 34, width: 40, height: 27, rx: 4, fill: "#f7f6fc", stroke: "#cfc9f4" });
+    addSvgElement(svg, "path", { d: "M55 43h8v8h-8zM54 52h10", fill: "none", stroke: "#3b2bb5", "stroke-width": 1.5 });
+    addSvgElement(svg, "text", { x: 67, y: 44, fill: "#565778", "font-size": 4.5, "font-family": "sans-serif" }, "BANK");
+    addSvgElement(svg, "text", { x: 67, y: 52, fill: "#565778", "font-size": 4.5, "font-family": "sans-serif" }, "ACCOUNT");
+    addSvgElement(svg, "path", { d: "m78 54 3 3 5-6", fill: "none", stroke: "#18764f", "stroke-width": 1.5 });
+    addSvgElement(svg, "rect", { x: 54, y: 68, width: 32, height: 7, rx: 3, fill: "#e7e4ff" });
+    addSvgElement(svg, "path", { d: "M56 80 66 64", fill: "none", stroke: "#ff8a1f", "stroke-width": 2, "stroke-linecap": "round" });
+    addSvgElement(svg, "path", { d: "m63 63 5-2-1 6", fill: "#ff8a1f" });
+  } else if (step.type === "manage-international") {
+    addSvgElement(svg, "text", { x: 53, y: 29, fill: "#565778", "font-size": 4.5, "font-family": "sans-serif" }, "BANK ACCOUNT");
+    addSvgElement(svg, "rect", { x: 50, y: 34, width: 40, height: 13, rx: 3, fill: "#f1f0fa" });
+    addSvgElement(svg, "text", { x: 54, y: 42, fill: "#565778", "font-size": 4, "font-family": "sans-serif" }, "LINKED ACCOUNT");
+    addSvgElement(svg, "rect", { x: 49, y: 51, width: 42, height: 21, rx: 4, fill: "#e7f5f2", stroke: "#61b69e" });
+    addSvgElement(svg, "text", { x: 70, y: 59, "text-anchor": "middle", fill: "#26745f", "font-size": 3.8, "font-family": "sans-serif" }, "MANAGE");
+    addSvgElement(svg, "text", { x: 70, y: 66, "text-anchor": "middle", fill: "#26745f", "font-size": 3.8, "font-family": "sans-serif" }, "INTERNATIONAL");
+    addSvgElement(svg, "path", { d: "M54 81 63 73", fill: "none", stroke: "#ff8a1f", "stroke-width": 2, "stroke-linecap": "round" });
+    addSvgElement(svg, "path", { d: "m61 72 5-1-2 5", fill: "#ff8a1f" });
+  } else if (step.type === "duration") {
+    addSvgElement(svg, "circle", { cx: 70, cy: 35, r: 8, fill: "#e5f4ed" });
+    addSvgElement(svg, "path", { d: "m66 35 3 3 6-7", fill: "none", stroke: "#18764f", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    addSvgElement(svg, "text", { x: 70, y: 51, "text-anchor": "middle", fill: "#18764f", "font-size": 5, "font-family": "sans-serif", "font-weight": "700" }, "ACTIVE");
+    addSvgElement(svg, "rect", { x: 53, y: 57, width: 34, height: 13, rx: 4, fill: "#fff0e6", stroke: "#f4c3a6" });
+    addSvgElement(svg, "text", { x: 70, y: 66, "text-anchor": "middle", fill: "#59300c", "font-size": 5, "font-family": "sans-serif", "font-weight": "700" }, "90 DAYS");
+    addSvgElement(svg, "text", { x: 70, y: 79, "text-anchor": "middle", fill: "#625f74", "font-size": 4.5, "font-family": "sans-serif" }, "AUTO OFF");
+  } else if (step.type === "pin-confirmation") {
+    addSvgElement(svg, "rect", { x: 50, y: 29, width: 40, height: 19, rx: 4, fill: "#f7f6fc", stroke: "#e5e3f1" });
+    addSvgElement(svg, "text", { x: 53, y: 37, fill: "#565778", "font-size": 3.8, "font-family": "sans-serif" }, "PAY UPI INTL");
+    addSvgElement(svg, "rect", { x: 78, y: 39, width: 10, height: 5, rx: 2.5, fill: "#18764f" });
+    addSvgElement(svg, "circle", { cx: 85, cy: 41.5, r: 1.8, fill: "#fff" });
+    addSvgElement(svg, "rect", { x: 52, y: 53, width: 36, height: 22, rx: 4, fill: "#efedff", stroke: "#cfc9f4" });
+    addSvgElement(svg, "text", { x: 70, y: 61, "text-anchor": "middle", fill: "#2d218d", "font-size": 4.2, "font-family": "sans-serif", "font-weight": "700" }, "6-DIGIT UPI PIN");
+    for (let index = 0; index < 6; index += 1) {
+      addSvgElement(svg, "circle", { cx: 58 + index * 4.8, cy: 68, r: 1.2, fill: "#3b2bb5" });
+    }
+    addSvgElement(svg, "text", { x: 70, y: 83, "text-anchor": "middle", fill: "#625f74", "font-size": 4.5, "font-family": "sans-serif" }, "APP ONLY");
+  } else if (step.type === "activate") {
+    addSvgElement(svg, "rect", { x: 50, y: 29, width: 40, height: 24, rx: 4, fill: "#f7f6fc", stroke: "#e5e3f1" });
+    addSvgElement(svg, "text", { x: 54, y: 39, fill: "#565778", "font-size": 4.5, "font-family": "sans-serif" }, "LINKED ACCOUNT");
+    addSvgElement(svg, "text", { x: 54, y: 47, fill: "#8d8ca5", "font-size": 4.5, "font-family": "sans-serif" }, "ELIGIBLE");
+    addSvgElement(svg, "rect", { x: 53, y: 60, width: 34, height: 14, rx: 4, fill: "#3b2bb5" });
+    addSvgElement(svg, "text", { x: 70, y: 69, "text-anchor": "middle", fill: "#fff", "font-size": 4.5, "font-family": "sans-serif", "font-weight": "700" }, "ACTIVATE");
+    addSvgElement(svg, "text", { x: 70, y: 82, "text-anchor": "middle", fill: "#625f74", "font-size": 4.5, "font-family": "sans-serif" }, "IN YOUR APP");
   } else {
     addSvgElement(svg, "rect", { x: 50, y: 28, width: 40, height: 28, rx: 4, fill: "#f7f6fc", stroke: "#e5e3f1" });
     addSvgElement(svg, "text", { x: 55, y: 38, fill: "#565778", "font-size": 5, "font-family": "sans-serif" }, "BANK ACCOUNT");
@@ -185,6 +338,48 @@ function addUserMessage(text) {
   message.append(createTextElement("p", "", text));
   chatThread.append(message);
   chatThread.scrollTop = chatThread.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const message = document.createElement("article");
+  message.className = "bot-message";
+  const avatar = createTextElement("div", "message-avatar", "N");
+  avatar.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("div");
+  content.className = "message-body";
+  const bubble = createTextElement("p", "bubble chat-typing", "");
+  bubble.setAttribute("role", "status");
+  bubble.setAttribute("aria-label", "Assistant is typing");
+  const dots = document.createElement("span");
+  dots.className = "typing-dots";
+  dots.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 3; index += 1) dots.append(document.createElement("span"));
+  bubble.append(dots);
+  content.append(bubble);
+  message.append(avatar, content);
+  chatThread.append(message);
+  chatThread.scrollTop = chatThread.scrollHeight;
+  return message;
+}
+
+function showNextBotReply() {
+  if (botIsTyping || pendingBotReplies.length === 0) return;
+
+  botIsTyping = true;
+  const indicator = addTypingIndicator();
+  window.setTimeout(() => {
+    indicator.remove();
+    const makeReply = pendingBotReplies.shift();
+    if (makeReply) addBotMessage(makeReply());
+    botIsTyping = false;
+    showNextBotReply();
+  }, 420);
+}
+
+function queueBotReply(makeReply) {
+  pendingBotReplies.push(makeReply);
+  showNextBotReply();
 }
 
 function appendAnswerCard(content, cardData) {
@@ -235,10 +430,10 @@ function appendMerchantList(content, reply) {
     row.append(createTextElement("code", "", `${merchant.lat.toFixed(4)}, ${merchant.lng.toFixed(4)}`));
 
     const mapLink = document.createElement("a");
-    mapLink.href = mapsUrl(merchant.lat, merchant.lng);
+    mapLink.href = directionsUrl(merchant.lat, merchant.lng);
     mapLink.target = "_blank";
     mapLink.rel = "noopener noreferrer";
-    mapLink.textContent = "Google Maps ↗";
+    mapLink.textContent = "Directions";
     row.append(mapLink);
     list.append(row);
   });
@@ -266,7 +461,7 @@ function addBotMessage(reply) {
 
   if (reply.steps) {
     const stepList = document.createElement("div");
-    stepList.className = "bot-steps";
+    stepList.className = reply.steps.length === 4 ? "bot-steps bot-steps-four" : "bot-steps";
     reply.steps.forEach((step, index) => {
       const item = document.createElement("section");
       item.className = "bot-step";
@@ -303,20 +498,40 @@ function appendCountryOptions(container) {
   container.className = "country-options";
   container.setAttribute("role", "group");
   container.setAttribute("aria-label", "Choose the country you're visiting");
+  container.replaceChildren();
 
-  markets.forEach((market) => {
-    const label = market.code === "IN" ? "India · Mumbai demo" : market.name;
-    const button = createTextElement("button", "country-option", label);
+  markets.filter((market) => market.code !== "IN").forEach((market) => {
+    const card = marketCards[market.code];
+    const button = document.createElement("button");
+    button.className = "country-option";
     button.type = "button";
     button.dataset.chatAction = "select-market";
     button.dataset.marketCode = market.code;
     button.setAttribute("aria-pressed", String(market.code === selectedMarketCode));
+    const flag = createTextElement("span", "country-flag", card.flag);
+    flag.setAttribute("aria-hidden", "true");
+    button.append(
+      flag,
+      createTextElement("span", "country-name", market.name),
+      createTextElement("span", "country-hint", card.hint)
+    );
     container.append(button);
   });
+
+  const demoButton = createTextElement("button", "try-demo-link", "Try the demo · India / Mumbai");
+  demoButton.type = "button";
+  demoButton.dataset.chatAction = "select-market";
+  demoButton.dataset.marketCode = "IN";
+  demoButton.setAttribute("aria-pressed", String(selectedMarketCode === "IN"));
+  container.append(demoButton);
 }
 
 function mapsUrl(latitude, longitude) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${latitude},${longitude}`)}`;
+}
+
+function directionsUrl(latitude, longitude) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${latitude},${longitude}`)}`;
 }
 
 function distanceKm(from, to) {
@@ -329,7 +544,7 @@ function distanceKm(from, to) {
 }
 
 function findMarket(text) {
-  return markets.find((market) => [market.name, ...market.aliases].some((name) => {
+  return markets.find((market) => [market.name, market.city, ...market.aliases].some((name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(^|[^a-z])${escaped}($|[^a-z])`, "i").test(text);
   }));
@@ -347,6 +562,7 @@ function selectedMarket() {
 }
 
 function updateDemoFxBadge(market = selectedMarket()) {
+  fxBar.hidden = !market;
   if (!market) {
     demoFxRate.textContent = "Choose a country";
     demoFxBadge.setAttribute("aria-label", "Demo exchange rate. Choose a country.");
@@ -360,10 +576,33 @@ function updateDemoFxBadge(market = selectedMarket()) {
 
 function selectMarket(market) {
   selectedMarketCode = market.code;
-  document.querySelectorAll(".country-option").forEach((button) => {
+  setLocationStatus("");
+  document.querySelectorAll('[data-chat-action="select-market"]').forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.marketCode === market.code));
   });
   updateDemoFxBadge(market);
+  updateShortcuts(market);
+}
+
+function updateShortcuts(market = selectedMarket()) {
+  const prompts = [
+    { label: "PhonePe setup", prompt: "How do I enable PhonePe international UPI?" },
+    { label: "Google Pay setup", prompt: "How do I enable Google Pay international UPI?" },
+    { label: "Paytm setup", prompt: "How do I enable Paytm international UPI?" },
+    { label: "BHIM setup", prompt: "How do I enable BHIM international UPI?" },
+    {
+      label: market ? `${market.city} demo pins` : "Choose a country",
+      prompt: market ? `Show ${market.city} demo merchants` : "Show country options"
+    },
+    { label: market ? "Find nearby demos" : "Find nearby merchants", prompt: "Find nearby merchants" }
+  ];
+
+  chatShortcuts.replaceChildren(...prompts.map((item) => {
+    const button = createTextElement("button", "shortcut", item.label);
+    button.type = "button";
+    button.dataset.prompt = item.prompt;
+    return button;
+  }));
 }
 
 function sortedMerchants(market, origin) {
@@ -418,34 +657,44 @@ function locationPromptReply(market) {
   };
 }
 
+function setLocationStatus(message) {
+  locationStatus.textContent = message;
+  locationStatus.hidden = !message;
+}
+
 function setupReply(app) {
   const isPhonePe = app && app.name === "PhonePe";
+  const activationSteps = app ? appActivationSteps[app.name] || enableSteps : enableSteps;
   const appText = app
     ? `For ${app.name}, look for this starting point: ${app.path}.`
-    : "The exact menus vary by TPAP. In your UPI app, open Profile or Settings and look for UPI International, UPI Global, or International payments.";
+    : "In your UPI app, open Profile or Settings and look for UPI International, UPI Global, or International payments.";
+  const links = app && app.source === "techpp"
+    ? [{
+      label: "TechPP activation guide (2024) ↗",
+      href: "https://techpp.com/2024/03/30/enable-upi-international-on-bhim-phonepe-google-pay/",
+      external: true
+    }]
+    : [];
+
+  if (isPhonePe) {
+    links.push(
+      { label: "PhonePe UPI terms ↗", href: "https://www.phonepe.com/terms-conditions/upi/", external: true },
+      { label: "PhonePe app and current screenshots ↗", href: "https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN", external: true }
+    );
+  }
 
   return {
-    text: `${appText} The pictures show a general flow; follow the current prompts in your own app and bank.`,
+    text: `${appText} These original illustrations show the activation flow, not app screenshots. Menu names and eligibility can change, so confirm the current steps in your app.`,
     phonePeBrand: isPhonePe,
-    steps: isPhonePe ? phonePeSteps : enableSteps,
+    steps: activationSteps,
     card: {
-      title: isPhonePe ? "PhonePe international UPI" : "Before you travel",
-      lines: isPhonePe
-        ? [
-          "PhonePe's official terms say activation uses your UPI PIN and automatically turns off after 3 months by default.",
-          "Eligibility and availability depend on PhonePe, your bank account, destination, and merchant. This guide is independent and not an official PhonePe service."
-        ]
-        : [
-          "International UPI must be available for your specific app, bank, account, and destination.",
-          "Only enter your UPI PIN inside your trusted app to approve a payment you initiated. Never share your PIN or OTP."
-        ],
-      links: isPhonePe
-        ? [
-          { label: "PhonePe UPI terms ↗", href: "https://www.phonepe.com/terms-conditions/upi/", external: true },
-          { label: "PhonePe app and current screenshots ↗", href: "https://play.google.com/store/apps/details?id=com.phonepe.app&hl=en_IN", external: true },
-          { label: "Menu-path reference (India TV, 2024) ↗", href: "https://www.indiatvnews.com/technology/news/how-to-activate-upi-international-on-phonepe-google-pay-and-bhim-a-step-by-step-guide-2024-03-28-923535", external: true }
-        ]
-        : []
+      title: app ? `${app.name} UPI activation` : "UPI International activation",
+      lines: [
+        ...(isPhonePe ? ["PhonePe UPI International stays enabled for 90 days, then is disabled automatically. Check the latest in-app notice for current details."] : []),
+        "Availability depends on your UPI app, bank account, destination, and merchant. This guide cannot activate your account.",
+        "Only enter your UPI PIN inside your trusted app when you initiate an activation or payment. Never share your PIN or OTP."
+      ],
+      links
     }
   };
 }
@@ -453,7 +702,7 @@ function setupReply(app) {
 function countrySummaryReply(market) {
   const crossBorderMarkets = markets.filter((item) => item.code !== "IN").map((item) => item.name);
   return {
-    text: `${market.name} selected. I can show fictional map pins near ${market.city}, or—if you choose—use your device location to sort sample pins. Which would you like?`,
+    text: `Thanks for sharing—you’re visiting ${market.name}. I can help you get oriented with sample locations near ${market.city}, or—if you choose—use your device location to sort them. Which would feel more helpful?`,
     card: {
       title: "Cross-Border UPI Transaction Guide",
       lines: [
@@ -470,14 +719,14 @@ function countrySummaryReply(market) {
 
 function countryChoicesReply() {
   return {
-    text: "Which country are you visiting? Select an option below.",
+    text: "No problem—we can take it one step at a time. Which country are you visiting? Choose one below, and I’ll tailor the guidance to your trip.",
     countryChoices: true
   };
 }
 
 function chooseCountryReply() {
   return {
-    text: "Tell me which country you're visiting first. Choose an option below, or ask about TPAP setup without selecting a country.",
+    text: "I can help with that. To make the guidance relevant to your trip, which country are you visiting? Choose one below, or ask about TPAP setup without selecting a country.",
     countryChoices: true,
     card: {
       title: "Demo FX only",
@@ -500,7 +749,7 @@ function getReply(question) {
   }
 
   if (market) {
-    const merchantIntent = /\b(merchant|store|shop|nearby|nearest|map|coordinate|mumbai|bombay)\b/.test(text);
+    const merchantIntent = /\b(merchants?|stores?|shops?|nearby|nearest|map|coordinates?|pins?|mumbai|bombay)\b/.test(text);
     if (merchantIntent) return marketDemoReply(market, market.center, "city centre");
     return countrySummaryReply(market);
   }
@@ -576,20 +825,20 @@ function locationErrorMessage(error) {
 function requestDeviceLocation(button) {
   const market = selectedMarket();
   if (!market) {
-    addBotMessage(chooseCountryReply());
+    queueBotReply(() => chooseCountryReply());
     return;
   }
 
   if (!navigator.geolocation) {
-    addBotMessage({
+    queueBotReply(() => ({
       text: "This browser doesn't support location sharing. You can still explore sample pins from the selected city's demo centre."
-    });
+    }));
     return;
   }
 
   button.disabled = true;
   button.textContent = "Waiting for location permission…";
-  locationStatus.textContent = "Waiting for your browser's location permission.";
+  setLocationStatus("Waiting for your browser's location permission.");
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
@@ -598,12 +847,12 @@ function requestDeviceLocation(button) {
       const { latitude, longitude } = position.coords;
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
         || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-        locationStatus.textContent = "Your browser returned invalid coordinates.";
+        setLocationStatus("Your browser returned invalid coordinates.");
         addBotMessage({ text: "I couldn't use the coordinates returned by your browser. Please retry or view the city demo pins." });
         return;
       }
 
-      locationStatus.textContent = `Location shared for this search only · ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+      setLocationStatus(`Location shared for this search only · ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
       const reply = marketDemoReply(market, [latitude, longitude], "shared location");
       reply.card.lines.unshift(`Your device coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}. They remain in this page unless you open a map link.`);
       addBotMessage(reply);
@@ -612,7 +861,7 @@ function requestDeviceLocation(button) {
       button.disabled = false;
       button.textContent = "Share my location & find nearest demo";
       const message = locationErrorMessage(error);
-      locationStatus.textContent = message;
+      setLocationStatus(message);
       addBotMessage({ text: message });
     },
     { enableHighAccuracy: false, maximumAge: 0, timeout: 15000 }
@@ -623,20 +872,28 @@ function submitQuestion(question) {
   const trimmed = question.trim();
   if (!trimmed) return;
   addUserMessage(trimmed);
-  addBotMessage(getReply(trimmed));
+  queueBotReply(() => getReply(trimmed));
 }
 
 chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
   submitQuestion(chatInput.value);
   chatInput.value = "";
+  updateSendButton();
   chatInput.focus();
 });
 
-appendCountryOptions(document.querySelector("#initial-country-options"));
+function updateSendButton() {
+  sendButton.disabled = chatInput.value.trim().length === 0;
+}
 
-document.querySelectorAll(".shortcut").forEach((button) => {
-  button.addEventListener("click", () => submitQuestion(button.dataset.prompt));
+chatInput.addEventListener("input", updateSendButton);
+appendCountryOptions(document.querySelector("#initial-country-options"));
+updateShortcuts();
+
+chatShortcuts.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target.closest("[data-prompt]") : null;
+  if (target) submitQuestion(target.dataset.prompt);
 });
 
 chatThread.addEventListener("click", (event) => {
@@ -648,9 +905,8 @@ chatThread.addEventListener("click", (event) => {
     const market = markets.find((item) => item.code === button.dataset.marketCode);
     if (!market) return;
     selectMarket(market);
-    locationStatus.textContent = "Location has not been shared.";
     addUserMessage(`I'm visiting ${market.name}.`);
-    addBotMessage(countrySummaryReply(market));
+    queueBotReply(() => countrySummaryReply(market));
   } else if (button.dataset.chatAction === "location") {
     requestDeviceLocation(button);
   } else if (button.dataset.chatAction === "city-demo") {
@@ -664,3 +920,4 @@ chatThread.addEventListener("click", (event) => {
 });
 
 updateDemoFxBadge();
+updateSendButton();
