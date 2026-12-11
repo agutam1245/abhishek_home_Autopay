@@ -1,10 +1,8 @@
-# PySteps
+# UPI Around Abhishek
 
-A colorful, beginner-first Python course with 17 chapters. Each chapter
-includes a plain-language foundation, concept notes, five original code
-examples with sample output, and a short knowledge check. The course covers
-core Python plus virtual environments, NumPy, pandas, and SciPy. Chapter search
-and lesson progress are saved in the browser.
+A lightweight, static chatbot-style guide to international UPI. It covers
+high-level app setup starting points, selected overseas merchant acceptance
+markets, payment safety, NIPL, and a Kathmandu Google Maps demo.
 
 ## Run locally
 
@@ -14,26 +12,21 @@ From the repository root, start Python's static file server:
 python -m http.server 8000 --directory abhishek_home
 ```
 
-Open <http://127.0.0.1:8000>. The learning site itself needs no backend or
-packages. Core examples use Python 3; the NumPy, pandas, and SciPy examples also
-need those packages installed in the environment where you run the code.
+Open <http://127.0.0.1:8000>. The guide requires no backend, API key, or
+third-party JavaScript package.
 
-To prepare a project environment in PowerShell:
+## Important limitations
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install numpy pandas scipy
-```
-
-On macOS or Linux, activate the environment with
-`source .venv/bin/activate` instead.
-Choose a Python release supported by all three libraries. If pip cannot find a
-compatible package build, check the libraries' current Python-version
-requirements.
+- International availability depends on the country, merchant, UPI app, bank,
+  account, and payment route. The country examples and app menu paths are
+  informational and may change; verify them with your provider.
+- The Kathmandu coordinates are illustrative test pins, not actual merchants
+  or payment-accepting locations. Google Maps links only open the coordinates.
+- The Google Maps search link is not a verified merchant directory.
+- This guide does not initiate, route, or confirm payments. Never share a UPI
+  PIN, OTP, password, or bank credentials in a chat.
 
 ## Deploy to Render
 
 The root `render.yaml` publishes this folder as a static site. Sync the
-repository's Render Blueprint to deploy updates. The current public URL is
-<https://sd-render-1b05.onrender.com>.
+repository's Render Blueprint to deploy updates.
