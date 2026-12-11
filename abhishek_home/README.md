@@ -1,8 +1,10 @@
 # UPI Around Abhishek
 
 A lightweight, static chatbot-style guide to international UPI. It covers
-high-level app setup starting points, selected overseas merchant acceptance
-markets, payment safety, NIPL, and a Kathmandu Google Maps demo.
+illustrated app setup starting points, selected overseas merchant acceptance
+markets, payment safety, NIPL, and country-specific Google Maps demo pins.
+Typing a supported country name returns fictional merchant examples near a
+representative city centre.
 
 ## Run locally
 
@@ -20,8 +22,10 @@ third-party JavaScript package.
 - International availability depends on the country, merchant, UPI app, bank,
   account, and payment route. The country examples and app menu paths are
   informational and may change; verify them with your provider.
-- The Kathmandu coordinates are illustrative test pins, not actual merchants
-  or payment-accepting locations. Google Maps links only open the coordinates.
+- All chatbot merchant names and map coordinates are fictional demo data, not
+  actual merchants or payment-accepting locations. Country results use a
+  representative city centre, not the visitor's live location. Google Maps
+  links only open the dummy coordinates.
 - The Google Maps search link is not a verified merchant directory.
 - This guide does not initiate, route, or confirm payments. Never share a UPI
   PIN, OTP, password, or bank credentials in a chat.

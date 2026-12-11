@@ -135,6 +135,20 @@ h1, h2, h3, p { margin-top: 0; }
 .bot-answer-card p { margin: 0; color: #718077; font-size: 9px; line-height: 1.65; white-space: pre-line; }
 .bot-answer-card a { justify-self: start; color: var(--green); font-size: 9px; font-weight: 800; }
 .bot-answer-card a:hover { text-decoration: underline; }
+.bot-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 470px; margin-top: 8px; }
+.bot-step { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 8px 7px; border: 1px solid #e8ede5; border-radius: 6px; background: white; }
+.bot-step-number { color: #95a194; font-size: 7px; font-weight: 800; letter-spacing: .08em; }
+.bot-step svg { display: block; width: 100%; height: auto; max-height: 76px; }
+.bot-step > strong { color: #3b5948; font-size: 8px; line-height: 1.4; }
+.bot-step > p { margin: 0; color: #79857c; font-size: 7px; line-height: 1.5; }
+.merchant-demo-list { display: grid; gap: 6px; max-width: 470px; margin-top: 8px; }
+.merchant-demo-warning { margin: 0; padding: 7px 9px; border: 1px solid #f0dfd3; border-radius: 5px; background: #fcf4ee; color: #a45f3d; font-size: 8px; font-weight: 800; letter-spacing: .03em; }
+.merchant-demo-row { display: grid; grid-template-columns: 19px minmax(0, 1fr) auto; gap: 4px 7px; align-items: center; padding: 8px; border: 1px solid #e8ede5; border-radius: 5px; background: white; }
+.merchant-demo-rank { display: grid; width: 17px; height: 17px; grid-row: span 2; place-items: center; border-radius: 50%; background: #e8f0e6; color: var(--green); font-size: 8px; font-weight: 800; }
+.merchant-demo-row > strong { color: #3b5948; font-size: 9px; }
+.merchant-demo-row > small { grid-column: 2 / -1; color: #879389; font-size: 7px; }
+.merchant-demo-row > code { grid-column: 2; color: #65796c; font-family: inherit; font-size: 8px; }
+.merchant-demo-row > a { grid-column: 3; grid-row: 3; justify-self: end; color: var(--green); font-size: 8px; font-weight: 800; }
 .suggestion-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 15px 11px 46px; }
 .suggestion-chip { padding: 7px 9px; border: 1px solid #e1e8df; border-radius: 20px; background: white; color: #54705e; cursor: pointer; font-size: 8px; }
 .suggestion-chip:hover, .suggestion-chip:focus-visible { border-color: #9cbea0; background: #f3f7f0; }
@@ -256,6 +270,12 @@ h1, h2, h3, p { margin-top: 0; }
   .suggestion-row { padding-left: 10px; }
   .suggestion-chip { font-size: 7px; }
   .chat-composer { margin-right: 9px; margin-left: 9px; }
+  .bot-steps { grid-template-columns: 1fr; }
+  .bot-step { grid-template-columns: 66px minmax(0, 1fr); align-items: center; gap: 3px 7px; padding: 8px; }
+  .bot-step-number { grid-column: 1 / -1; }
+  .bot-step svg { grid-column: 1; grid-row: 2 / span 2; width: 60px; max-height: 55px; }
+  .bot-step > strong { grid-column: 2; align-self: end; font-size: 8px; }
+  .bot-step > p { grid-column: 2; align-self: start; font-size: 7px; }
   .app-grid { grid-template-columns: 1fr; }
   .app-card { min-height: 98px; padding: 15px; }
   .map-section { grid-template-columns: 1fr; gap: 22px; margin-bottom: 70px; padding: 29px 16px 17px; }
