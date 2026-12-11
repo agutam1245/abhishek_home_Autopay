@@ -14,13 +14,6 @@
   </head>
   <body>
     <a class="skip-link" href="#chat-panel">Skip to the chatbot</a>
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Cross-Border UPI Transaction Guide home">
-        <span class="brand-mark" aria-hidden="true"><span>↗</span></span>
-        <span class="brand-name"><strong>Cross-Border UPI</strong><small>TRANSACTION GUIDE</small></span>
-      </a>
-      <span class="demo-pill"><span></span> INTERACTIVE GUIDE · DEMO DATA</span>
-    </header>
 
     <main class="page-shell">
       <section class="intro" aria-labelledby="page-title">
@@ -32,6 +25,24 @@
         </p>
       </section>
 
+      <section class="country-picker" aria-labelledby="country-picker-title">
+        <div class="country-picker-copy">
+          <p class="country-picker-kicker">START HERE · CHOOSE YOUR DESTINATION</p>
+          <label id="country-picker-title" for="country-select">Country to explore</label>
+          <p id="country-picker-hint">Select a country to see its UPI guide and sample merchants.</p>
+        </div>
+        <select id="country-select" name="country" aria-describedby="country-picker-hint">
+          <option value="IN">India · Mumbai demo</option>
+          <option value="NP">Nepal</option>
+          <option value="BT">Bhutan</option>
+          <option value="SG">Singapore</option>
+          <option value="AE">United Arab Emirates</option>
+          <option value="MU">Mauritius</option>
+          <option value="LK">Sri Lanka</option>
+          <option value="FR">France</option>
+        </select>
+      </section>
+
       <section class="chat-panel" id="chat-panel" aria-label="Cross-Border UPI Transaction Guide chat">
         <header class="chat-header">
           <div class="assistant-avatar" aria-hidden="true">N<span>✳</span></div>
@@ -41,21 +52,6 @@
           </div>
           <span class="header-caption">NIPL · UPI · TPAP</span>
         </header>
-
-        <div class="chat-toolbar">
-          <label for="country-select"><span class="toolbar-icon" aria-hidden="true">⌖</span> Country to explore</label>
-          <select id="country-select" name="country">
-            <option value="IN">India · Mumbai demo</option>
-            <option value="NP">Nepal</option>
-            <option value="BT">Bhutan</option>
-            <option value="SG">Singapore</option>
-            <option value="AE">United Arab Emirates</option>
-            <option value="MU">Mauritius</option>
-            <option value="LK">Sri Lanka</option>
-            <option value="FR">France</option>
-          </select>
-          <span class="toolbar-note">Pick a country or type its name in chat</span>
-        </div>
         <p class="location-status" id="location-status" role="status" aria-live="polite">Location has not been shared.</p>
 
         <div class="chat-thread" id="chat-thread" aria-live="polite" aria-label="Chat messages">
