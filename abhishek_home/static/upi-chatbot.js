@@ -1054,7 +1054,7 @@ chatForm.addEventListener("submit", (event) => {
   chatInput.value = "";
   resizeChatInput();
   updateSendButton();
-  chatInput.focus();
+  chatInput.blur();
 });
 
 function updateSendButton() {
