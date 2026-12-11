@@ -12,7 +12,8 @@ from flask import Flask, jsonify, request, send_from_directory
 
 APP_DIR = Path(__file__).resolve().parent
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_MODEL = "gemini-2.5-flash"
+GOOGLE_PLACES_URL = "https://places.googleapis.com/v1/places:searchNearby"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
 MAX_MESSAGES = 12
 MAX_MESSAGE_LENGTH = 4000
 
@@ -44,6 +45,94 @@ def home():
 @app.get("/api/health")
 def health():
     return jsonify(status="ok")
+
+
+@app.post("/api/places")
+def nearby_places():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error="Send latitude and longitude as JSON values."), 400
+
+    latitude = payload.get("latitude")
+    longitude = payload.get("longitude")
+    if (
+        isinstance(latitude, bool) or isinstance(longitude, bool)
+        or not isinstance(latitude, (int, float))
+        or not isinstance(longitude, (int, float))
+        or not (-90 <= latitude <= 90)
+        or not (-180 <= longitude <= 180)
+    ):
+        return jsonify(error="Enter valid latitude and longitude coordinates."), 400
+
+    api_key = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
+    if not api_key:
+        return jsonify(error="Nearby business search is not configured. Set GOOGLE_MAPS_API_KEY on the server."), 503
+
+    request_body = {
+        "includedTypes": ["restaurant", "cafe", "store", "shopping_mall"],
+        "maxResultCount": 8,
+        "rankPreference": "DISTANCE",
+        "locationRestriction": {
+            "circle": {
+                "center": {"latitude": latitude, "longitude": longitude},
+                "radius": 1500.0
+            }
+        }
+    }
+    upstream_request = Request(
+        GOOGLE_PLACES_URL,
+        data=json.dumps(request_body).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": api_key,
+            "X-Goog-FieldMask": (
+                "places.displayName,places.formattedAddress,"
+                "places.location,places.googleMapsUri"
+            )
+        },
+        method="POST"
+    )
+
+    try:
+        with urlopen(upstream_request, timeout=20) as upstream_response:
+            response_body = upstream_response.read(1024 * 1024 + 1)
+    except HTTPError as error:
+        logger.warning("Google Places API returned HTTP %s", error.code)
+        return jsonify(error=f"Google Places returned HTTP {error.code}. Check Places API access, key restrictions, and billing."), 502
+    except (TimeoutError, URLError) as error:
+        logger.warning("Could not reach Google Places API: %s", error)
+        return jsonify(error="Could not reach Google Places. Please try again."), 502
+
+    if len(response_body) > 1024 * 1024:
+        logger.warning("Google Places response exceeded the size limit")
+        return jsonify(error="Google Places returned an unexpectedly large response."), 502
+
+    try:
+        places_response = json.loads(response_body)
+        places = places_response.get("places", [])
+        if not isinstance(places, list):
+            raise TypeError("places is not a list")
+        results = []
+        for place in places:
+            if not isinstance(place, dict):
+                continue
+            display_name = place.get("displayName")
+            maps_url = place.get("googleMapsUri")
+            if not isinstance(display_name, dict) or not isinstance(maps_url, str):
+                continue
+            name = display_name.get("text")
+            if not isinstance(name, str) or not name.strip():
+                continue
+            results.append({
+                "name": name.strip(),
+                "address": place.get("formattedAddress", ""),
+                "mapsUrl": maps_url
+            })
+    except (AttributeError, TypeError, json.JSONDecodeError):
+        logger.warning("Google Places API returned an unusable response")
+        return jsonify(error="Google Places returned an unusable response. Please try again."), 502
+
+    return jsonify(places=results)
 
 
 def validated_messages(payload):
@@ -89,7 +178,7 @@ def chat():
     if not api_key:
         return jsonify(error="Gemini is not configured. Set GEMINI_API_KEY on the server."), 503
 
-    model = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip()
+    model = os.environ.get("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
     if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
         return jsonify(error="GEMINI_MODEL contains unsupported characters."), 500
 
@@ -98,23 +187,35 @@ def chat():
         "contents": contents,
         "generationConfig": {"temperature": 0.5, "maxOutputTokens": 700}
     }
-    url = f"{GEMINI_API_URL}/{quote(model, safe='._-')}:generateContent"
-    upstream_request = Request(
-        url,
-        data=json.dumps(request_body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST"
-    )
+    models_to_try = [model]
+    if model != DEFAULT_MODEL:
+        models_to_try.append(DEFAULT_MODEL)
 
-    try:
-        with urlopen(upstream_request, timeout=30) as upstream_response:
-            response_body = upstream_response.read(1024 * 1024 + 1)
-    except HTTPError as error:
-        logger.warning("Gemini API returned HTTP %s", error.code)
-        return jsonify(error=f"Gemini returned HTTP {error.code}. Check the server API key, model, and quota."), 502
-    except (TimeoutError, URLError) as error:
-        logger.warning("Could not reach Gemini API: %s", error)
-        return jsonify(error="Could not reach Gemini. Check the server connection and try again."), 502
+    response_body = None
+    for candidate_model in models_to_try:
+        url = f"{GEMINI_API_URL}/{quote(candidate_model, safe='._-')}:generateContent"
+        upstream_request = Request(
+            url,
+            data=json.dumps(request_body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST"
+        )
+        try:
+            with urlopen(upstream_request, timeout=30) as upstream_response:
+                response_body = upstream_response.read(1024 * 1024 + 1)
+            break
+        except HTTPError as error:
+            logger.warning("Gemini model %s returned HTTP %s", candidate_model, error.code)
+            if error.code == 404 and candidate_model != models_to_try[-1]:
+                continue
+            if error.code == 404:
+                return jsonify(error=f"Gemini model '{candidate_model}' was not found. Check GEMINI_MODEL in Render and use a supported model such as '{DEFAULT_MODEL}'."), 502
+            if error.code in {400, 401, 403}:
+                return jsonify(error="Gemini rejected the request. Check that the Render GEMINI_API_KEY is valid and Gemini API access is enabled for its Google project."), 502
+            return jsonify(error=f"Gemini returned HTTP {error.code}. Check the server API key, model, and quota."), 502
+        except (TimeoutError, URLError) as error:
+            logger.warning("Could not reach Gemini API: %s", error)
+            return jsonify(error="Could not reach Gemini. Check the server connection and try again."), 502
 
     if len(response_body) > 1024 * 1024:
         logger.warning("Gemini response exceeded the size limit")

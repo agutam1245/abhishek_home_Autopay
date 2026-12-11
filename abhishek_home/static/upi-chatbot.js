@@ -16,6 +16,7 @@ const markets = [
   {
     code: "IN", name: "India", city: "Mumbai", aliases: ["mumbai", "bombay"],
     currency: "INR", demoFxRate: "1.00",
+    attractions: ["Gateway of India", "Marine Drive", "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya"],
     center: [19.076, 72.8777],
     merchants: [
       { name: "Harbour Sample Cafe", lat: 18.943, lng: 72.8238 },
@@ -26,6 +27,7 @@ const markets = [
   {
     code: "NP", name: "Nepal", city: "Kathmandu", aliases: [],
     currency: "NPR", demoFxRate: "1.60",
+    attractions: ["Swayambhunath Stupa", "Boudhanath Stupa", "Pashupatinath Temple"],
     center: [27.7152, 85.3124],
     merchants: [
       { name: "Himal Sample Cafe", lat: 27.7157, lng: 85.3129 },
@@ -35,6 +37,7 @@ const markets = [
   {
     code: "BT", name: "Bhutan", city: "Thimphu", aliases: [],
     currency: "BTN", demoFxRate: "1.00",
+    attractions: ["Buddha Dordenma", "Tashichho Dzong", "Memorial Chorten"],
     center: [27.4728, 89.639],
     merchants: [
       { name: "Mountain Sample Cafe", lat: 27.4732, lng: 89.6394 },
@@ -44,6 +47,7 @@ const markets = [
   {
     code: "SG", name: "Singapore", city: "Singapore", aliases: [],
     currency: "SGD", demoFxRate: "0.017",
+    attractions: ["Gardens by the Bay", "Merlion Park", "National Museum of Singapore"],
     center: [1.3048, 103.8318],
     merchants: [
       { name: "Orchard Sample Cafe", lat: 1.3042, lng: 103.8321 },
@@ -53,6 +57,7 @@ const markets = [
   {
     code: "AE", name: "United Arab Emirates", city: "Dubai", aliases: ["uae", "dubai"],
     currency: "AED", demoFxRate: "0.044",
+    attractions: ["Burj Khalifa", "Museum of the Future", "Dubai Creek"],
     center: [25.2048, 55.2708],
     merchants: [
       { name: "Desert Sample Cafe", lat: 25.2051, lng: 55.2712, offer: "10% off · illustrative only, not redeemable" },
@@ -62,6 +67,7 @@ const markets = [
   {
     code: "MU", name: "Mauritius", city: "Port Louis", aliases: [],
     currency: "MUR", demoFxRate: "0.55",
+    attractions: ["Aapravasi Ghat", "Fort Adelaide", "Caudan Waterfront"],
     center: [-20.1609, 57.5012],
     merchants: [
       { name: "Harbour Sample Cafe", lat: -20.1612, lng: 57.5015 },
@@ -71,6 +77,7 @@ const markets = [
   {
     code: "LK", name: "Sri Lanka", city: "Colombo", aliases: [],
     currency: "LKR", demoFxRate: "3.20",
+    attractions: ["Gangaramaya Temple", "Galle Face Green", "Colombo National Museum"],
     center: [6.9271, 79.8612],
     merchants: [
       { name: "Colombo Sample Cafe", lat: 6.9274, lng: 79.8616 },
@@ -80,6 +87,7 @@ const markets = [
   {
     code: "FR", name: "France", city: "Paris", aliases: [],
     currency: "EUR", demoFxRate: "0.010",
+    attractions: ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral"],
     center: [48.8566, 2.3522],
     merchants: [
       { name: "Paris Sample Cafe", lat: 48.8569, lng: 2.3525 },
@@ -456,6 +464,36 @@ function appendMerchantList(content, reply) {
   content.append(list);
 }
 
+function appendPlacesList(content, places) {
+  const list = document.createElement("div");
+  list.className = "merchant-demo-list";
+  list.append(createTextElement("p", "merchant-demo-warning", "Nearby Google Maps business listings · UPI acceptance is not verified. Confirm with the merchant and your UPI app."));
+
+  places.forEach((place, index) => {
+    const row = document.createElement("article");
+    row.className = "merchant-demo-row";
+    const heading = document.createElement("div");
+    heading.className = "merchant-heading";
+    heading.append(createTextElement("strong", "", place.name));
+    row.append(
+      createTextElement("span", "merchant-demo-rank", `${index + 1}`),
+      heading,
+      createTextElement("small", "", place.address || "Address not provided")
+    );
+
+    const mapLink = document.createElement("a");
+    mapLink.href = place.mapsUrl;
+    mapLink.target = "_blank";
+    mapLink.rel = "noopener noreferrer";
+    mapLink.textContent = "Google Maps";
+    row.append(mapLink);
+    list.append(row);
+  });
+
+  list.append(createTextElement("p", "google-maps-attribution", "Places data from Google Maps"));
+  content.append(list);
+}
+
 function addBotMessage(reply) {
   const historyText = [
     reply.text,
@@ -504,6 +542,7 @@ function addBotMessage(reply) {
   }
 
   if (reply.merchants) appendMerchantList(content, reply);
+  if (reply.places) appendPlacesList(content, reply.places);
 
   (reply.actions || []).forEach((action) => {
     const button = createTextElement("button", "chat-action", action.label);
@@ -640,7 +679,7 @@ function marketDemoReply(market, origin, originLabel) {
   const noNearbyDemo = originLabel === "shared location" && nearest.distanceKm > 80;
   const isDubai = market.code === "AE";
   const text = noNearbyDemo
-    ? `I couldn't find a sample merchant listing within 80 km of your shared coordinates. The closest listing in the ${market.city} directory is ${nearest.distanceKm.toFixed(1)} km away. These are fictional locations, not real businesses or confirmed UPI merchants.`
+    ? `I couldn't find a sample listing within 80 km of your shared coordinates. The closest listing in the ${market.city} directory is ${nearest.distanceKm.toFixed(1)} km away. These are fictional locations, not real businesses or confirmed UPI merchants.`
     : isDubai
       ? `Here are Dubai merchant listings, sorted by distance from ${originLabel === "shared location" ? "your shared coordinates" : "the example city centre"}. These locations are fictional and are not verified UPI merchants.`
       : `Here are the closest sample merchant pins for ${market.city}, ${market.name}, sorted by distance from ${originLabel === "shared location" ? "your shared coordinates" : "the example city centre"}. Names and coordinates are fictional test data; these aren't real places to pay.`;
@@ -664,19 +703,19 @@ function marketDemoReply(market, origin, originLabel) {
       lines: [contextLine, "To check a real payment, confirm current country and merchant support in your TPAP and with your bank."],
       links: userLocationLink
     },
-    actions: originLabel === "shared location" ? [] : [{ type: "location", label: "Share your location and find nearest sample merchant" }]
+    actions: originLabel === "shared location" ? [] : [{ type: "location", label: "Share my location and search nearby businesses" }]
   };
 }
 
 function locationPromptReply(market) {
   return {
-    text: `I can sort the ${market.code === "AE" ? "Dubai merchant listings" : `${market.city} sample directory`} from your device coordinates. Tap below to let your browser ask for location permission. Your coordinates are used only in this page and aren't sent to a server.`,
+    text: `Share your location to search Google Maps for nearby businesses in ${market.name}. Your coordinates are sent to this server and Google for the search, not to Gemini, and are not saved here. These listings cannot confirm UPI acceptance; verify with the merchant and your UPI app.`,
     card: {
-      title: "Fictional listings only",
-      lines: ["The merchant names and coordinates are fictional and cannot accept payments.", "If you prefer not to share location, I can show pins from the example city centre instead."]
+      title: "Nearby business search",
+      lines: ["Google Maps results are places nearby, not verified UPI-accepting merchants.", "Location permission is optional; coordinates are used for this search only."]
     },
     actions: [
-      { type: "location", label: "Share your location and find nearest sample merchant" },
+      { type: "location", label: "Share my location and search nearby" },
       { type: "city-demo", label: market.code === "AE" ? "Dubai merchant information" : `Show ${market.city} sample pins` }
     ]
   };
@@ -725,18 +764,17 @@ function setupReply(app) {
 }
 
 function countrySummaryReply(market) {
-  const crossBorderMarkets = markets.filter((item) => item.code !== "IN").map((item) => item.name);
   return {
-    text: `Thanks for sharing—you’re visiting ${market.name}. I can help you get oriented with sample locations near ${market.city}, or—if you choose—use your device location to sort them. Which would feel more helpful?`,
+    text: `You’re visiting ${market.name}! Here are a few famous places to explore in ${market.city}: ${market.attractions.join(", ")}. Choose “Find nearby merchant” to search Google Maps for nearby businesses. Google’s listings don’t confirm UPI acceptance, so check with the merchant and your UPI app before paying.`,
     card: {
-      title: "Cross-Border UPI Transaction Guide",
+      title: `Famous places in ${market.city}`,
       lines: [
-        "Examples of markets where UPI QR support has been announced include: " + crossBorderMarkets.join(", ") + ". Coverage changes and depends on the TPAP, bank, route, and merchant.",
-        market.code === "IN" ? "Mumbai examples are domestic UPI test data." : market.code === "AE" ? "The Dubai listings below are fictional examples, not verified businesses." : `The ${market.city} listings below are fictional, not verified merchant locations.`
+        `You can explore ${market.attractions.join(", ")}.`,
+        market.code === "IN" ? "Mumbai is shown as a domestic UPI example." : `International UPI availability in ${market.name} depends on your app, bank, and the participating merchant.`
       ]
     },
     actions: [
-      { type: "location", label: "Share your location and find nearest sample merchant" },
+      { type: "location", label: "Share my location and find nearby businesses" },
       { type: "city-demo", label: market.code === "AE" ? "Dubai merchant information" : `Show ${market.city} sample pins` }
     ]
   };
@@ -782,7 +820,11 @@ function getLocalReply(question) {
   const enableIntent = /\b(enable|activate|turn on|setup|set up|international option|how to switch)\b/.test(text);
   const isMarketNameOnly = market && [market.name, market.city, ...market.aliases]
     .some((name) => name.toLowerCase() === text.trim());
-  const hasMarketContext = market && /\b(upi|payment|merchant|shop|store|nearby|nearest|map|coordinates|pins|qr|fees|exchange|rate|available|travel|visiting|visit|trip|abroad|international)\b/.test(text);
+  const isTravelingInMarket = /\b(i am in|i'm in|we are in|we're in|visiting|traveling to|travelling to|going to|headed to|travel to)\b/.test(text);
+  const hasMarketContext = market && (
+    isTravelingInMarket
+    || /\b(upi|payment|merchant|shop|store|nearby|nearest|map|coordinates|pins|qr|fees|exchange|rate|available|travel|visiting|visit|trip|abroad|international)\b/.test(text)
+  );
 
   if (market && (isMarketNameOnly || hasMarketContext)) selectMarket(market);
   if (/\b(tpap activation guide|activation guide)\b/.test(text)) return tpapActivationGuideReply();
@@ -889,7 +931,39 @@ function locationErrorMessage(error) {
   if (error.code === 3) {
     return "The location request timed out. Try again when your device has a clearer location signal.";
   }
-  return "Your browser couldn't provide a location. You can still view sample pins from the selected city's centre.";
+  return "Your browser couldn't provide a location. You can still choose a city-centre sample list.";
+}
+
+async function searchGooglePlaces(latitude, longitude, market) {
+  const response = await fetch("/api/places", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ latitude, longitude })
+  });
+  let payload;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    throw new Error("The nearby search returned an unreadable response.");
+  }
+  if (!response.ok) {
+    throw new Error(payload.error || `Nearby search failed (${response.status}).`);
+  }
+  if (!Array.isArray(payload.places)) {
+    throw new Error("The nearby search returned no usable place list.");
+  }
+
+  const count = payload.places.length;
+  addBotMessage({
+    text: count
+      ? `I found ${count} nearby businesses around your shared location in ${market.name}. These Google Maps listings are not verified UPI-accepting merchants.`
+      : `Google Maps didn't return nearby businesses for this search in ${market.name}. Try again in a busier area.`,
+    card: {
+      title: "Nearby Google Maps businesses",
+      lines: ["These are nearby business listings, not confirmation of international UPI acceptance. Confirm the payment QR and support in your UPI app before paying."]
+    },
+    places: payload.places
+  });
 }
 
 function requestDeviceLocation(button) {
@@ -901,7 +975,7 @@ function requestDeviceLocation(button) {
 
   if (!navigator.geolocation) {
     queueBotReply(() => ({
-      text: "This browser doesn't support location sharing. You can still explore sample pins from the selected city's centre."
+      text: "This browser doesn't support location sharing. Enable location permissions to search Google Maps for nearby businesses, or explore the city-centre sample list."
     }));
     return;
   }
@@ -911,25 +985,35 @@ function requestDeviceLocation(button) {
   setLocationStatus("Waiting for your browser's location permission.");
 
   navigator.geolocation.getCurrentPosition(
-    (position) => {
-      button.disabled = false;
-      button.textContent = "Share your location and find nearest sample merchant";
+    async (position) => {
       const { latitude, longitude } = position.coords;
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
         || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        button.disabled = false;
+        button.textContent = "Share my location and search nearby";
         setLocationStatus("Your browser returned invalid coordinates.");
-        addBotMessage({ text: "I couldn't use the coordinates returned by your browser. Please retry or view the city sample pins." });
+        addBotMessage({ text: "I couldn't use the coordinates returned by your browser. Please retry or explore the city-centre sample list." });
         return;
       }
 
-      setLocationStatus(`Location shared for this search only · ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
-      const reply = marketDemoReply(market, [latitude, longitude], "shared location");
-      reply.card.lines.unshift(`Your device coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}. They remain in this page unless you open a map link.`);
-      addBotMessage(reply);
+      setLocationStatus("Searching Google Maps for nearby businesses. Your coordinates are not sent to Gemini.");
+      button.textContent = "Searching nearby businesses…";
+      try {
+        await searchGooglePlaces(latitude, longitude, market);
+        setLocationStatus("Nearby results loaded. Check UPI acceptance with the merchant and in your app.");
+      } catch (error) {
+        console.error("Nearby Google Maps search failed", error);
+        const detail = error instanceof Error && error.message ? ` ${error.message}` : "";
+        setLocationStatus("Nearby business search failed.");
+        addBotMessage({ text: `I couldn't search Google Maps just now.${detail}` });
+      } finally {
+        button.disabled = false;
+        button.textContent = "Share my location and search nearby";
+      }
     },
     (error) => {
       button.disabled = false;
-      button.textContent = "Share your location and find nearest sample merchant";
+      button.textContent = "Share my location and search nearby";
       const message = locationErrorMessage(error);
       setLocationStatus(message);
       addBotMessage({ text: message });
