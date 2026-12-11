@@ -19,7 +19,7 @@
     <a class="skip-link" href="#chat-panel">Skip to the chatbot</a>
 
     <main class="page-shell">
-      <section class="chat-panel" id="chat-panel" aria-label="Pay with UPI abroad chat">
+      <section class="chat-panel chat-panel--welcome" id="chat-panel" aria-label="Pay with UPI abroad chat">
         <header class="chat-header">
           <div class="assistant-avatar" aria-hidden="true"><span>U</span><i>✳</i></div>
           <div class="assistant-heading">
@@ -53,15 +53,15 @@
           <div class="chat-shortcuts" aria-label="Suggested messages"></div>
           <form class="chat-composer" id="chat-form">
             <label class="sr-only" for="chat-input">Type a question, TPAP, or country</label>
-            <input
+            <textarea
               id="chat-input"
               name="question"
-              type="text"
               maxlength="240"
               autocomplete="off"
               placeholder="Ask about UPI or anything else"
+              rows="1"
               required
-            >
+            ></textarea>
             <button type="submit" aria-label="Send message" disabled>
               <span class="sr-only">Send message</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">

@@ -1,6 +1,7 @@
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatThread = document.querySelector("#chat-thread");
+const chatPanel = document.querySelector("#chat-panel");
 const chatShortcuts = document.querySelector(".chat-shortcuts");
 const sendButton = chatForm.querySelector('button[type="submit"]');
 const locationStatus = document.querySelector("#location-status");
@@ -238,6 +239,22 @@ function createTextElement(tag, className, text) {
   return element;
 }
 
+function scrollChatToLatest() {
+  window.requestAnimationFrame(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    chatThread.scrollTo({
+      top: chatThread.scrollHeight,
+      behavior: reducedMotion ? "auto" : "smooth"
+    });
+  });
+}
+
+function resizeChatInput() {
+  chatInput.style.height = "auto";
+  chatInput.style.height = `${Math.min(chatInput.scrollHeight, 144)}px`;
+  chatInput.style.overflowY = chatInput.scrollHeight > 144 ? "auto" : "hidden";
+}
+
 function addSvgElement(svg, name, attributes, text) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", name);
   Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -348,7 +365,7 @@ function addUserMessage(text) {
   message.className = "user-message";
   message.append(createTextElement("p", "", text));
   chatThread.append(message);
-  chatThread.scrollTop = chatThread.scrollHeight;
+  scrollChatToLatest();
 }
 
 function addTypingIndicator() {
@@ -370,7 +387,7 @@ function addTypingIndicator() {
   content.append(bubble);
   message.append(avatar, content);
   chatThread.append(message);
-  chatThread.scrollTop = chatThread.scrollHeight;
+  scrollChatToLatest();
   return message;
 }
 
@@ -557,7 +574,7 @@ function addBotMessage(reply) {
   content.append(time);
   message.append(avatar, content);
   chatThread.append(message);
-  chatThread.scrollTop = chatThread.scrollHeight;
+  scrollChatToLatest();
 }
 
 function appendCountryOptions(container) {
@@ -1025,6 +1042,7 @@ function requestDeviceLocation(button) {
 function submitQuestion(question) {
   const trimmed = question.trim();
   if (!trimmed) return;
+  chatPanel.classList.replace("chat-panel--welcome", "chat-panel--conversation");
   addUserMessage(trimmed);
   const messages = conversation.slice(-12);
   queueBotReply(() => getReply(trimmed, messages));
@@ -1034,6 +1052,7 @@ chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
   submitQuestion(chatInput.value);
   chatInput.value = "";
+  resizeChatInput();
   updateSendButton();
   chatInput.focus();
 });
@@ -1042,7 +1061,16 @@ function updateSendButton() {
   sendButton.disabled = chatInput.value.trim().length === 0;
 }
 
-chatInput.addEventListener("input", updateSendButton);
+chatInput.addEventListener("input", () => {
+  resizeChatInput();
+  updateSendButton();
+});
+chatInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
 appendCountryOptions(document.querySelector("#initial-country-options"));
 updateShortcuts();
 
@@ -1060,6 +1088,7 @@ chatThread.addEventListener("click", (event) => {
     const market = markets.find((item) => item.code === button.dataset.marketCode);
     if (!market) return;
     selectMarket(market);
+    chatPanel.classList.replace("chat-panel--welcome", "chat-panel--conversation");
     addUserMessage(`I'm visiting ${market.name}.`);
     queueBotReply(() => countrySummaryReply(market));
   } else if (button.dataset.chatAction === "location") {
