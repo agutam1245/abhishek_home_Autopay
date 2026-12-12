@@ -607,25 +607,30 @@ function addBotMessage(reply) {
   const visibleActions = travelChatActive
     ? (reply.actions || []).filter((action) => action.type !== "prompt" && action.type !== "start-chat")
     : reply.actions || [];
-  visibleActions.forEach((action) => {
-    if (action.href) {
-      const link = createTextElement("a", "chat-action", action.label);
-      link.href = action.href;
-      link.setAttribute("aria-label", action.ariaLabel || action.label);
-      if (action.title) link.title = action.title;
-      if (action.external) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+  if (visibleActions.length > 0) {
+    const actionGroup = document.createElement("div");
+    actionGroup.className = "chat-action-group";
+    visibleActions.forEach((action) => {
+      if (action.href) {
+        const link = createTextElement("a", "chat-action", action.label);
+        link.href = action.href;
+        link.setAttribute("aria-label", action.ariaLabel || action.label);
+        if (action.title) link.title = action.title;
+        if (action.external) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        actionGroup.append(link);
+      } else {
+        const button = createTextElement("button", "chat-action", action.label);
+        button.type = "button";
+        button.dataset.chatAction = action.type;
+        if (action.prompt) button.dataset.prompt = action.prompt;
+        actionGroup.append(button);
       }
-      content.append(link);
-    } else {
-      const button = createTextElement("button", "chat-action", action.label);
-      button.type = "button";
-      button.dataset.chatAction = action.type;
-      if (action.prompt) button.dataset.prompt = action.prompt;
-      content.append(button);
-    }
-  });
+    });
+    content.append(actionGroup);
+  }
 
   const time = document.createElement("time");
   time.dateTime = new Date().toISOString();
@@ -889,12 +894,6 @@ function countrySummaryReply(market) {
       {
         type: "start-chat",
         label: "Let's chat",
-      },
-      {
-        label: "Pay by UPI · PhonePe",
-        ariaLabel: "Open PhonePe; no payment is started",
-        title: "Opens PhonePe only. Scan a merchant QR in the app to start a payment.",
-        href: "intent://#Intent;scheme=phonepe;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.phonepe.app%26hl%3Den_IN;end"
       }
     ]
   };
