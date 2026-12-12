@@ -250,6 +250,18 @@ function createTextElement(tag, className, text) {
   return element;
 }
 
+function appendFormattedText(element, text) {
+  const boldPattern = /\*\*([^*]+)\*\*/g;
+  let cursor = 0;
+  let match;
+  while ((match = boldPattern.exec(text)) !== null) {
+    element.append(document.createTextNode(text.slice(cursor, match.index)));
+    element.append(createTextElement("strong", "", match[1]));
+    cursor = boldPattern.lastIndex;
+  }
+  element.append(document.createTextNode(text.slice(cursor)));
+}
+
 function scrollChatToLatest() {
   window.requestAnimationFrame(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -431,7 +443,11 @@ function appendAnswerCard(content, cardData) {
   const card = document.createElement("div");
   card.className = "bot-answer-card";
   card.append(createTextElement("strong", "", cardData.title));
-  (cardData.lines || []).forEach((line) => card.append(createTextElement("p", "", line)));
+  (cardData.lines || []).forEach((line) => {
+    const paragraph = createTextElement("p", "", "");
+    appendFormattedText(paragraph, line);
+    card.append(paragraph);
+  });
   (cardData.links || []).forEach((item) => {
     const link = document.createElement("a");
     link.href = item.href;
@@ -555,7 +571,9 @@ function addBotMessage(reply) {
     bubble.append(title, createTextElement("span", "country-welcome-copy", reply.welcome.copy));
     content.append(bubble);
   } else {
-    content.append(createTextElement("p", "bubble", reply.text));
+    const bubble = createTextElement("p", "bubble", "");
+    appendFormattedText(bubble, reply.text);
+    content.append(bubble);
   }
 
   if (reply.phonePeBrand) appendPhonePeBrand(content);
@@ -848,19 +866,21 @@ function setupReply(app) {
 
 function countrySummaryReply(market) {
   const rate = `1 INR ≈ ${market.demoFxRate} ${market.currency}`;
+  const title = `Absolutely! 😊 I'm your travel buddy for ${market.name}!`;
+  const copy = "Ask me anything about the country, its famous places, local experiences or where you can pay using UPI. Let's explore!";
   return {
-    text: `Great choice! Welcome to ${market.name}! Here’s a quick guide for your trip.`,
+    text: `${title}\n${copy}`,
     welcome: {
       countryCode: market.code,
-      title: `🌍 Great choice! Welcome to ${market.name}!`,
-      copy: "Let's discover local highlights and make your travel experience even better. What would you like to do today?"
+      title,
+      copy
     },
     card: {
       title: `${market.name} at a glance`,
       lines: [
         `QR to look for: ${market.qrName}.`,
-        `Famous places: ${market.attractions.join(", ")}.`,
-        `Nearby shops to check: ${market.shopTypes.join(", ")}; UPI support varies by shop.`,
+        `Famous places: ${market.attractions.map((place) => `**${place}**`).join(", ")}.`,
+        `Nearby shops to check: ${market.shopTypes.map((shop) => `**${shop}**`).join(", ")}; UPI support varies by shop.`,
         `Indicative guide rate: ${rate} (not live). Your UPI app shows the final amount before approval.`
       ]
     },
