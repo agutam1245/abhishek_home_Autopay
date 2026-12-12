@@ -21,10 +21,22 @@
     <main class="page-shell">
       <section class="chat-panel chat-panel--welcome" id="chat-panel" aria-label="Pay with UPI abroad chat">
         <header class="chat-header">
-          <div class="assistant-avatar" aria-hidden="true"><span>🇮🇳</span></div>
-          <div class="assistant-heading">
-            <strong>Pay with UPI abroad</strong>
-            <small><span class="online-dot"></span>Ready</small>
+          <div class="travel-banner">
+            <div class="travel-brand">
+              <div class="assistant-avatar" aria-hidden="true">
+                <span class="assistant-logo-text"><span>N</span><span>I</span><span>P</span><span>L</span></span>
+              </div>
+              <span class="header-divider" aria-hidden="true"></span>
+              <div class="assistant-heading">
+                <strong>UPI Travel Guide</strong>
+                <span>Your UPI companion abroad</span>
+              </div>
+            </div>
+            <svg class="travel-route" viewBox="0 0 150 70" fill="none" aria-hidden="true">
+              <path d="M4 57C38 69 60 43 82 35S120 25 139 7" stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 7" stroke-linecap="round"/>
+              <path d="m105 23 35-16-13 22-4 19-6-15-17-2 14-4-9-4Z" fill="currentColor"/>
+            </svg>
+            <div class="header-status"><span class="online-dot"></span>Ready</div>
           </div>
         </header>
         <div class="fx-bar" hidden>
@@ -40,8 +52,9 @@
           <article class="bot-message welcome-message">
             <div class="message-avatar" aria-hidden="true">N</div>
             <div class="message-body">
-              <p class="bubble">
-                👋 Hey, traveller! UPI is now available internationally in select destinations. Choose a country to see where you may be able to pay with UPI.
+              <p class="bubble welcome-copy">
+                <strong>Hey, traveller! ✈️</strong>
+                <span>Explore places where you can pay using UPI while travelling internationally.</span>
               </p>
               <div id="initial-country-options"></div>
               <time>Just now</time>

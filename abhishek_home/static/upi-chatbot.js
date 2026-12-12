@@ -540,7 +540,21 @@ function addBotMessage(reply) {
 
   const content = document.createElement("div");
   content.className = "message-body";
-  content.append(createTextElement("p", "bubble", reply.text));
+  if (reply.welcome) {
+    const bubble = document.createElement("p");
+    bubble.className = "bubble country-welcome";
+    const title = createTextElement("strong", "country-welcome-title", reply.welcome.title);
+    const flag = document.createElement("img");
+    flag.className = "country-welcome-flag";
+    flag.src = `static/flags/${reply.welcome.countryCode.toLowerCase()}.svg`;
+    flag.alt = "";
+    flag.setAttribute("aria-hidden", "true");
+    title.append(" ", flag);
+    bubble.append(title, createTextElement("span", "country-welcome-copy", reply.welcome.copy));
+    content.append(bubble);
+  } else {
+    content.append(createTextElement("p", "bubble", reply.text));
+  }
 
   if (reply.phonePeBrand) appendPhonePeBrand(content);
   if (reply.countryChoices) {
@@ -585,6 +599,7 @@ function addBotMessage(reply) {
       const button = createTextElement("button", "chat-action", action.label);
       button.type = "button";
       button.dataset.chatAction = action.type;
+      if (action.prompt) button.dataset.prompt = action.prompt;
       content.append(button);
     }
   });
@@ -612,7 +627,10 @@ function appendCountryOptions(container) {
     button.dataset.chatAction = "select-market";
     button.dataset.marketCode = market.code;
     button.setAttribute("aria-pressed", String(market.code === selectedMarketCode));
-    const flag = createTextElement("span", "country-flag", card.flag);
+    const flag = document.createElement("img");
+    flag.className = "country-flag";
+    flag.src = `static/flags/${market.code.toLowerCase()}.svg`;
+    flag.alt = "";
     flag.setAttribute("aria-hidden", "true");
     const title = document.createElement("span");
     title.className = "country-title";
@@ -682,14 +700,37 @@ function selectMarket(market) {
 
 function updateShortcuts() {
   const prompts = [
-    { label: "Find nearby merchant", prompt: "Find nearby merchants" },
-    { label: "TPAP Activation Guide", prompt: "TPAP Activation Guide" }
+    { label: "Nearby Merchant", prompt: "Find nearby merchants", icon: "location" },
+    { label: "Pay with UPI", action: "pay-with-upi" }
   ];
 
   chatShortcuts.replaceChildren(...prompts.map((item) => {
-    const button = createTextElement("button", "shortcut", item.label);
+    const button = document.createElement("button");
+    button.className = "shortcut";
     button.type = "button";
-    button.dataset.prompt = item.prompt;
+    if (item.icon === "location") {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.classList.add("shortcut-icon");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      const pin = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pin.setAttribute("d", "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z");
+      pin.setAttribute("fill", "none");
+      pin.setAttribute("stroke", "currentColor");
+      pin.setAttribute("stroke-width", "2");
+      const center = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      center.setAttribute("cx", "12");
+      center.setAttribute("cy", "10");
+      center.setAttribute("r", "2.5");
+      center.setAttribute("fill", "none");
+      center.setAttribute("stroke", "currentColor");
+      center.setAttribute("stroke-width", "2");
+      icon.append(pin, center);
+      button.append(icon);
+    }
+    button.append(document.createTextNode(item.label));
+    if (item.action) button.dataset.shortcutAction = item.action;
+    else button.dataset.prompt = item.prompt;
     return button;
   }));
 }
@@ -795,11 +836,15 @@ function setupReply(app) {
 
 function countrySummaryReply(market) {
   const rate = `1 INR ≈ ${market.demoFxRate} ${market.currency}`;
-  const flag = marketCards[market.code] ? marketCards[market.code].flag : "🇮🇳";
   return {
-    text: `Welcome to ${flag} ${market.name}! Here’s a quick guide for your trip.`,
+    text: `Great choice! Welcome to ${market.name}! Here’s a quick guide for your trip.`,
+    welcome: {
+      countryCode: market.code,
+      title: `🌍 Great choice! Welcome to ${market.name}!`,
+      copy: "Let's discover local highlights and make your travel experience even better. What would you like to do today?"
+    },
     card: {
-      title: `${flag} ${market.name} at a glance`,
+      title: `${market.name} at a glance`,
       lines: [
         `QR to look for: ${market.qrName}.`,
         `Famous places: ${market.attractions.join(", ")}.`,
@@ -811,12 +856,47 @@ function countrySummaryReply(market) {
       { type: "location", label: "Find UPI shops near me" },
       { type: "city-demo", label: "Show sample shops" },
       {
+        type: "prompt",
+        label: "Explore famous places",
+        prompt: `Tell me about famous attractions, shopping destinations, and local experiences in ${market.name}.`
+      },
+      {
+        type: "prompt",
+        label: "Let's chat",
+        prompt: `Tell me about ${market.name}'s culture, food, lifestyle, and interesting facts.`
+      },
+      {
         label: "Pay by UPI · PhonePe",
         ariaLabel: "Open PhonePe; no payment is started",
         title: "Opens PhonePe only. Scan a merchant QR in the app to start a payment.",
         href: "intent://#Intent;scheme=phonepe;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.phonepe.app%26hl%3Den_IN;end"
       }
     ]
+  };
+}
+
+function payWithUpiReply() {
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const phonePeStore = "https://play.google.com/store/apps/details?id=com.phonepe.app";
+  const googlePayStore = "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user";
+  const phonePeHref = isAndroid
+    ? `intent://#Intent;scheme=phonepe;package=com.phonepe.app;S.browser_fallback_url=${encodeURIComponent(phonePeStore)};end`
+    : isIos ? "phonepe://" : phonePeStore;
+  const googlePayHref = isAndroid
+    ? `intent://#Intent;scheme=tez;package=com.google.android.apps.nbu.paisa.user;S.browser_fallback_url=${encodeURIComponent(googlePayStore)};end`
+    : isIos ? "tez://" : googlePayStore;
+
+  return {
+    text: "Choose your UPI app to continue.",
+    card: {
+      title: "Pay with UPI",
+      lines: ["This opens the selected app only; no payment is started. Scan a merchant QR in the app when you're ready to pay."],
+      links: [
+        { label: "Open PhonePe", href: phonePeHref },
+        { label: "Open Google Pay", href: googlePayHref }
+      ]
+    }
   };
 }
 
@@ -1098,8 +1178,16 @@ appendCountryOptions(document.querySelector("#initial-country-options"));
 updateShortcuts();
 
 chatShortcuts.addEventListener("click", (event) => {
-  const target = event.target instanceof Element ? event.target.closest("[data-prompt]") : null;
-  if (target) submitQuestion(target.dataset.prompt);
+  const target = event.target instanceof Element
+    ? event.target.closest("[data-prompt], [data-shortcut-action]")
+    : null;
+  if (!target) return;
+  if (target.dataset.shortcutAction === "pay-with-upi") {
+    chatPanel.classList.replace("chat-panel--welcome", "chat-panel--conversation");
+    addBotMessage(payWithUpiReply());
+  } else if (target.dataset.prompt) {
+    submitQuestion(target.dataset.prompt);
+  }
 });
 
 chatThread.addEventListener("click", (event) => {
@@ -1123,6 +1211,8 @@ chatThread.addEventListener("click", (event) => {
     } else {
       addBotMessage(chooseCountryReply());
     }
+  } else if (button.dataset.chatAction === "prompt") {
+    submitQuestion(button.dataset.prompt || "");
   } else if (button.dataset.chatAction === "activation-guide") {
     addBotMessage(tpapActivationGuideReply());
   }
