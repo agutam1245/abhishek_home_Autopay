@@ -46,7 +46,7 @@ class ChatApiTests(unittest.TestCase):
                     {"role": "user", "content": "Hi"},
                     {"role": "assistant", "content": "Hello"},
                     {"role": "user", "content": "How are you?"}
-                ]}
+                ], "destination": "India"}
             )
 
         self.assertEqual(response.status_code, 200)
@@ -60,6 +60,19 @@ class ChatApiTests(unittest.TestCase):
             ["user", "model", "user"]
         )
         self.assertIn("UPI PIN", upstream_body["systemInstruction"]["parts"][0]["text"])
+        self.assertIn("The traveller selected India", upstream_body["systemInstruction"]["parts"][0]["text"])
+
+    def test_rejects_unsupported_chat_destination(self):
+        response = self.client.post(
+            "/api/chat",
+            json={
+                "messages": [{"role": "user", "content": "What should I see?"}],
+                "destination": "Atlantis"
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("supported destination", response.get_json()["error"].lower())
 
     def test_defaults_to_the_fast_flash_lite_model(self):
         self.assertEqual(server.DEFAULT_MODEL, "gemini-3.1-flash-lite")

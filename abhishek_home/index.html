@@ -67,11 +67,13 @@
           </article>
         </div>
         <section class="merchant-panel" id="merchant-panel" role="tabpanel" aria-labelledby="merchant-tab" tabindex="0" hidden>
-          <p class="merchant-panel-empty">Choose a country in the Chat tab to view sample merchant names and directions.</p>
+          <div class="chat-shortcuts merchant-shortcuts" aria-label="Merchant and payment tools"></div>
+          <div class="merchant-directory-content" id="merchant-directory-content">
+            <p class="merchant-panel-empty">Choose a country in the Chat tab to view sample merchant names and directions.</p>
+          </div>
         </section>
 
         <div class="composer-dock">
-          <div class="chat-shortcuts" aria-label="Quick actions"></div>
           <form class="chat-composer" id="chat-form">
             <label class="sr-only" id="chat-input-label" for="chat-input">Type a question, TPAP, or country</label>
             <textarea

@@ -7,7 +7,8 @@ const chatTabs = document.querySelector(".chat-tabs");
 const chatTab = document.querySelector("#chat-tab");
 const merchantTab = document.querySelector("#merchant-tab");
 const merchantPanel = document.querySelector("#merchant-panel");
-const chatShortcuts = document.querySelector(".chat-shortcuts");
+const merchantDirectoryContent = document.querySelector("#merchant-directory-content");
+const merchantShortcuts = document.querySelector(".merchant-shortcuts");
 const sendButton = chatForm.querySelector('button[type="submit"]');
 const locationStatus = document.querySelector("#location-status");
 const demoFxBadge = document.querySelector("#demo-fx-badge");
@@ -514,17 +515,17 @@ function appendMerchantList(content, reply) {
 
 function renderMerchantTab() {
   const market = selectedMarket();
-  merchantPanel.replaceChildren();
+  merchantDirectoryContent.replaceChildren();
   if (!market) {
-    merchantPanel.append(createTextElement("p", "merchant-panel-empty", "Choose a country in the Chat tab to view sample merchant names and directions."));
+    merchantDirectoryContent.append(createTextElement("p", "merchant-panel-empty", "Choose a country in the Chat tab to view sample merchant names and directions."));
     return;
   }
 
-  merchantPanel.append(
+  merchantDirectoryContent.append(
     createTextElement("h2", "", `Sample test locations in ${market.city}`),
     createTextElement("p", "", "Open Directions to view each sample pin in Google Maps.")
   );
-  appendMerchantList(merchantPanel, marketDemoReply(market, market.center, "city centre"));
+  appendMerchantList(merchantDirectoryContent, marketDemoReply(market, market.center, "city centre"));
 }
 
 function activateChatTab(tabName) {
@@ -757,19 +758,13 @@ function selectMarket(market) {
 }
 
 function updateShortcuts() {
-  if (travelChatActive) {
-    chatShortcuts.replaceChildren();
-    chatShortcuts.hidden = true;
-    return;
-  }
-
-  chatShortcuts.hidden = false;
+  merchantShortcuts.hidden = false;
   const prompts = [
     { label: "Nearby Merchant", prompt: "Find nearby merchants", icon: "location" },
     { label: "Pay with UPI", action: "pay-with-upi" }
   ];
 
-  chatShortcuts.replaceChildren(...prompts.map((item) => {
+  merchantShortcuts.replaceChildren(...prompts.map((item) => {
     const button = document.createElement("button");
     button.className = "shortcut";
     button.type = "button";
@@ -1080,10 +1075,11 @@ function getLocalReply(question) {
 
 async function requestGeminiReply(messages) {
   try {
+    const market = selectedMarket();
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages })
+      body: JSON.stringify({ messages, destination: market ? market.name : null })
     });
     let payload;
     try {
@@ -1268,11 +1264,12 @@ chatTabs.addEventListener("keydown", (event) => {
 appendCountryOptions(document.querySelector("#initial-country-options"));
 updateShortcuts();
 
-chatShortcuts.addEventListener("click", (event) => {
+merchantShortcuts.addEventListener("click", (event) => {
   const target = event.target instanceof Element
     ? event.target.closest("[data-prompt], [data-shortcut-action]")
     : null;
   if (!target) return;
+  activateChatTab("chat");
   if (target.dataset.shortcutAction === "pay-with-upi") {
     chatPanel.classList.replace("chat-panel--welcome", "chat-panel--conversation");
     addBotMessage(payWithUpiReply());

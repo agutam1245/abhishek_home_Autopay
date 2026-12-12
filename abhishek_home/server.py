@@ -16,6 +16,16 @@ GOOGLE_PLACES_URL = "https://places.googleapis.com/v1/places:searchNearby"
 DEFAULT_MODEL = "gemini-3.1-flash-lite"
 MAX_MESSAGES = 12
 MAX_MESSAGE_LENGTH = 4000
+SUPPORTED_DESTINATIONS = frozenset({
+    "India",
+    "Nepal",
+    "Bhutan",
+    "Singapore",
+    "United Arab Emirates",
+    "Mauritius",
+    "Sri Lanka",
+    "France",
+})
 
 SYSTEM_INSTRUCTION = (
     "You are Pay with UPI Abroad, a friendly, destination-aware travel guide "
@@ -194,6 +204,12 @@ def chat():
     if validation_error:
         return jsonify(error=validation_error), 400
 
+    destination = payload.get("destination")
+    if destination is not None and (
+        not isinstance(destination, str) or destination not in SUPPORTED_DESTINATIONS
+    ):
+        return jsonify(error="Choose a supported destination."), 400
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return jsonify(error="Gemini is not configured. Set GEMINI_API_KEY on the server."), 503
@@ -202,8 +218,16 @@ def chat():
     if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
         return jsonify(error="GEMINI_MODEL contains unsupported characters."), 500
 
+    system_instruction = SYSTEM_INSTRUCTION
+    if destination:
+        system_instruction += (
+            f" The traveller selected {destination} as their current destination. "
+            f"Keep travel advice focused on {destination} for international visitors, "
+            "unless they specifically ask about another destination."
+        )
+
     request_body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+        "systemInstruction": {"parts": [{"text": system_instruction}]},
         "contents": contents,
         "generationConfig": {"temperature": 0.5, "maxOutputTokens": 700}
     }
