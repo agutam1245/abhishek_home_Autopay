@@ -16,7 +16,8 @@ let botIsTyping = false;
 const markets = [
   {
     code: "IN", name: "India", city: "Mumbai", aliases: ["mumbai", "bombay"],
-    currency: "INR", demoFxRate: "1.00",
+    currency: "INR", demoFxRate: "1.00", qrName: "UPI QR",
+    shopTypes: ["cafes", "restaurants", "local shops"],
     attractions: ["Gateway of India", "Marine Drive", "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya"],
     center: [19.076, 72.8777],
     merchants: [
@@ -27,7 +28,8 @@ const markets = [
   },
   {
     code: "NP", name: "Nepal", city: "Kathmandu", aliases: [],
-    currency: "NPR", demoFxRate: "1.60",
+    currency: "NPR", demoFxRate: "1.60", qrName: "Fonepay QR",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
     attractions: ["Swayambhunath Stupa", "Boudhanath Stupa", "Pashupatinath Temple"],
     center: [27.7152, 85.3124],
     merchants: [
@@ -37,7 +39,8 @@ const markets = [
   },
   {
     code: "BT", name: "Bhutan", city: "Thimphu", aliases: [],
-    currency: "BTN", demoFxRate: "1.00",
+    currency: "BTN", demoFxRate: "1.00", qrName: "BQR",
+    shopTypes: ["cafes", "restaurants", "local shops"],
     attractions: ["Buddha Dordenma", "Tashichho Dzong", "Memorial Chorten"],
     center: [27.4728, 89.639],
     merchants: [
@@ -47,7 +50,8 @@ const markets = [
   },
   {
     code: "SG", name: "Singapore", city: "Singapore", aliases: [],
-    currency: "SGD", demoFxRate: "0.017",
+    currency: "SGD", demoFxRate: "0.017", qrName: "NETS QR",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
     attractions: ["Gardens by the Bay", "Merlion Park", "National Museum of Singapore"],
     center: [1.3048, 103.8318],
     merchants: [
@@ -57,7 +61,8 @@ const markets = [
   },
   {
     code: "AE", name: "United Arab Emirates", city: "Dubai", aliases: ["uae", "dubai"],
-    currency: "AED", demoFxRate: "0.044",
+    currency: "AED", demoFxRate: "0.044", qrName: "Network International / Mashreq NEOPAY QR",
+    shopTypes: ["cafes", "restaurants", "local shops"],
     attractions: ["Burj Khalifa", "Museum of the Future", "Dubai Creek"],
     center: [25.2048, 55.2708],
     merchants: [
@@ -67,7 +72,8 @@ const markets = [
   },
   {
     code: "MU", name: "Mauritius", city: "Port Louis", aliases: [],
-    currency: "MUR", demoFxRate: "0.55",
+    currency: "MUR", demoFxRate: "0.55", qrName: "MauCAS QR",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
     attractions: ["Aapravasi Ghat", "Fort Adelaide", "Caudan Waterfront"],
     center: [-20.1609, 57.5012],
     merchants: [
@@ -77,7 +83,8 @@ const markets = [
   },
   {
     code: "LK", name: "Sri Lanka", city: "Colombo", aliases: [],
-    currency: "LKR", demoFxRate: "3.20",
+    currency: "LKR", demoFxRate: "3.20", qrName: "LankaQR",
+    shopTypes: ["cafes", "restaurants", "local shops"],
     attractions: ["Gangaramaya Temple", "Galle Face Green", "Colombo National Museum"],
     center: [6.9271, 79.8612],
     merchants: [
@@ -87,7 +94,8 @@ const markets = [
   },
   {
     code: "FR", name: "France", city: "Paris", aliases: [],
-    currency: "EUR", demoFxRate: "0.010",
+    currency: "EUR", demoFxRate: "0.010", qrName: "the QR supported in your UPI app",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
     attractions: ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral"],
     center: [48.8566, 2.3522],
     merchants: [
@@ -98,13 +106,14 @@ const markets = [
 ];
 
 const marketCards = {
-  NP: { flag: "🇳🇵", hint: "Explore Kathmandu sample pins" },
-  BT: { flag: "🇧🇹", hint: "Explore Thimphu sample pins" },
-  SG: { flag: "🇸🇬", hint: "Explore Singapore sample pins" },
-  AE: { flag: "🇦🇪", hint: "Dubai UPI merchant information" },
-  MU: { flag: "🇲🇺", hint: "Explore Port Louis sample pins" },
-  LK: { flag: "🇱🇰", hint: "Explore Colombo sample pins" },
-  FR: { flag: "🇫🇷", hint: "Explore Paris sample pins" }
+  NP: { flag: "🇳🇵" },
+  BT: { flag: "🇧🇹" },
+  SG: { flag: "🇸🇬" },
+  AE: { flag: "🇦🇪" },
+  MU: { flag: "🇲🇺" },
+  LK: { flag: "🇱🇰" },
+  FR: { flag: "🇫🇷" },
+  IN: { flag: "🇮🇳" }
 };
 
 const appGuides = [
@@ -562,10 +571,22 @@ function addBotMessage(reply) {
   if (reply.places) appendPlacesList(content, reply.places);
 
   (reply.actions || []).forEach((action) => {
-    const button = createTextElement("button", "chat-action", action.label);
-    button.type = "button";
-    button.dataset.chatAction = action.type;
-    content.append(button);
+    if (action.href) {
+      const link = createTextElement("a", "chat-action", action.label);
+      link.href = action.href;
+      link.setAttribute("aria-label", action.ariaLabel || action.label);
+      if (action.title) link.title = action.title;
+      if (action.external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      content.append(link);
+    } else {
+      const button = createTextElement("button", "chat-action", action.label);
+      button.type = "button";
+      button.dataset.chatAction = action.type;
+      content.append(button);
+    }
   });
 
   const time = document.createElement("time");
@@ -583,7 +604,7 @@ function appendCountryOptions(container) {
   container.setAttribute("aria-label", "Choose the country you're visiting");
   container.replaceChildren();
 
-  markets.filter((market) => market.code !== "IN").forEach((market) => {
+  markets.forEach((market) => {
     const card = marketCards[market.code];
     const button = document.createElement("button");
     button.className = "country-option";
@@ -593,20 +614,12 @@ function appendCountryOptions(container) {
     button.setAttribute("aria-pressed", String(market.code === selectedMarketCode));
     const flag = createTextElement("span", "country-flag", card.flag);
     flag.setAttribute("aria-hidden", "true");
-    button.append(
-      flag,
-      createTextElement("span", "country-name", market.name),
-      createTextElement("span", "country-hint", card.hint)
-    );
+    const title = document.createElement("span");
+    title.className = "country-title";
+    title.append(flag, createTextElement("span", "country-name", market.name));
+    button.append(title);
     container.append(button);
   });
-
-  const demoButton = createTextElement("button", "try-demo-link", "Try India · Mumbai");
-  demoButton.type = "button";
-  demoButton.dataset.chatAction = "select-market";
-  demoButton.dataset.marketCode = "IN";
-  demoButton.setAttribute("aria-pressed", String(selectedMarketCode === "IN"));
-  container.append(demoButton);
 }
 
 function mapsUrl(latitude, longitude) {
@@ -781,18 +794,28 @@ function setupReply(app) {
 }
 
 function countrySummaryReply(market) {
+  const rate = `1 INR ≈ ${market.demoFxRate} ${market.currency}`;
+  const flag = marketCards[market.code] ? marketCards[market.code].flag : "🇮🇳";
   return {
-    text: `You’re visiting ${market.name}! Here are a few famous places to explore in ${market.city}: ${market.attractions.join(", ")}. Choose “Find nearby merchant” to search Google Maps for nearby businesses. Google’s listings don’t confirm UPI acceptance, so check with the merchant and your UPI app before paying.`,
+    text: `Welcome to ${flag} ${market.name}! Here’s a quick guide for your trip.`,
     card: {
-      title: `Famous places in ${market.city}`,
+      title: `${flag} ${market.name} at a glance`,
       lines: [
-        `You can explore ${market.attractions.join(", ")}.`,
-        market.code === "IN" ? "Mumbai is shown as a domestic UPI example." : `International UPI availability in ${market.name} depends on your app, bank, and the participating merchant.`
+        `QR to look for: ${market.qrName}.`,
+        `Famous places: ${market.attractions.join(", ")}.`,
+        `Nearby shops to check: ${market.shopTypes.join(", ")}; UPI support varies by shop.`,
+        `Indicative guide rate: ${rate} (not live). Your UPI app shows the final amount before approval.`
       ]
     },
     actions: [
-      { type: "location", label: "Share my location and find nearby businesses" },
-      { type: "city-demo", label: market.code === "AE" ? "Dubai merchant information" : `Show ${market.city} sample pins` }
+      { type: "location", label: "Find UPI shops near me" },
+      { type: "city-demo", label: "Show sample shops" },
+      {
+        label: "Pay by UPI · PhonePe",
+        ariaLabel: "Open PhonePe; no payment is started",
+        title: "Opens PhonePe only. Scan a merchant QR in the app to start a payment.",
+        href: "intent://#Intent;scheme=phonepe;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.phonepe.app%26hl%3Den_IN;end"
+      }
     ]
   };
 }
@@ -1100,6 +1123,8 @@ chatThread.addEventListener("click", (event) => {
     } else {
       addBotMessage(chooseCountryReply());
     }
+  } else if (button.dataset.chatAction === "activation-guide") {
+    addBotMessage(tpapActivationGuideReply());
   }
 });
 
