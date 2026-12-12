@@ -866,12 +866,6 @@ function countrySummaryReply(market) {
     },
     actions: [
       { type: "location", label: "Find UPI shops near me" },
-      { type: "city-demo", label: "Show sample shops" },
-      {
-        type: "prompt",
-        label: "Explore famous places",
-        prompt: `Tell me about famous attractions, shopping destinations, and local experiences in ${market.name}.`
-      },
       {
         type: "start-chat",
         label: "Let's chat",
