@@ -925,17 +925,14 @@ function countrySummaryReply(market) {
 }
 
 function startTravelChat(button) {
-  const market = selectedMarket();
-  if (!market) return;
+  if (!selectedMarket()) return;
 
   travelChatActive = true;
   updateShortcuts();
-  button.closest(".message-body").querySelectorAll(".chat-action").forEach((action) => action.remove());
+  const actionGroup = button.closest(".chat-action-group");
+  if (actionGroup) actionGroup.remove();
   chatInput.placeholder = "Message your travel guide";
   chatInputLabel.textContent = "Message your travel guide";
-  queueBotReply(() => ({
-    text: `Of course! I’m here to help with your trip to ${market.name}. Ask me anything, and I’ll keep it simple. What would you like to know?`
-  }));
   chatInput.focus();
 }
 

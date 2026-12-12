@@ -60,6 +60,7 @@ class ChatApiTests(unittest.TestCase):
             ["user", "model", "user"]
         )
         self.assertIn("UPI PIN", upstream_body["systemInstruction"]["parts"][0]["text"])
+        self.assertIn("conversation relaxed, light, and reassuring", upstream_body["systemInstruction"]["parts"][0]["text"])
         self.assertIn("The traveller selected India", upstream_body["systemInstruction"]["parts"][0]["text"])
 
     def test_rejects_unsupported_chat_destination(self):
