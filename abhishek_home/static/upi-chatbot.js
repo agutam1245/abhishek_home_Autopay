@@ -3,6 +3,10 @@ const chatInput = document.querySelector("#chat-input");
 const chatInputLabel = document.querySelector("#chat-input-label");
 const chatThread = document.querySelector("#chat-thread");
 const chatPanel = document.querySelector("#chat-panel");
+const chatTabs = document.querySelector(".chat-tabs");
+const chatTab = document.querySelector("#chat-tab");
+const merchantTab = document.querySelector("#merchant-tab");
+const merchantPanel = document.querySelector("#merchant-panel");
 const chatShortcuts = document.querySelector(".chat-shortcuts");
 const sendButton = chatForm.querySelector('button[type="submit"]');
 const locationStatus = document.querySelector("#location-status");
@@ -506,6 +510,32 @@ function appendMerchantList(content, reply) {
   });
 
   content.append(list);
+}
+
+function renderMerchantTab() {
+  const market = selectedMarket();
+  merchantPanel.replaceChildren();
+  if (!market) {
+    merchantPanel.append(createTextElement("p", "merchant-panel-empty", "Choose a country in the Chat tab to view sample merchant names and directions."));
+    return;
+  }
+
+  merchantPanel.append(
+    createTextElement("h2", "", `Sample test locations in ${market.city}`),
+    createTextElement("p", "", "Open Directions to view each sample pin in Google Maps.")
+  );
+  appendMerchantList(merchantPanel, marketDemoReply(market, market.center, "city centre"));
+}
+
+function activateChatTab(tabName) {
+  const showMerchants = tabName === "merchants";
+  chatTab.setAttribute("aria-selected", String(!showMerchants));
+  chatTab.tabIndex = showMerchants ? -1 : 0;
+  merchantTab.setAttribute("aria-selected", String(showMerchants));
+  merchantTab.tabIndex = showMerchants ? 0 : -1;
+  chatThread.hidden = showMerchants;
+  merchantPanel.hidden = !showMerchants;
+  if (showMerchants) renderMerchantTab();
 }
 
 function appendPlacesList(content, places) {
@@ -1212,6 +1242,28 @@ chatInput.addEventListener("keydown", (event) => {
     event.preventDefault();
     chatForm.requestSubmit();
   }
+});
+
+chatTabs.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target.closest("[data-chat-tab]") : null;
+  if (target) activateChatTab(target.dataset.chatTab);
+});
+chatTabs.addEventListener("keydown", (event) => {
+  const tabs = Array.from(chatTabs.querySelectorAll("[role='tab']"));
+  const currentIndex = tabs.indexOf(document.activeElement);
+  if (currentIndex < 0) return;
+
+  let nextIndex = currentIndex;
+  if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+  else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+  else if (event.key === "Home") nextIndex = 0;
+  else if (event.key === "End") nextIndex = tabs.length - 1;
+  else return;
+
+  event.preventDefault();
+  const nextTab = tabs[nextIndex];
+  activateChatTab(nextTab.dataset.chatTab);
+  nextTab.focus();
 });
 appendCountryOptions(document.querySelector("#initial-country-options"));
 updateShortcuts();

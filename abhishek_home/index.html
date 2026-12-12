@@ -48,7 +48,12 @@
         </div>
         <p class="location-status" id="location-status" role="status" aria-live="polite" hidden></p>
 
-        <div class="chat-thread" id="chat-thread" aria-live="polite" aria-label="Chat messages">
+        <div class="chat-tabs" role="tablist" aria-label="Travel guide sections">
+          <button class="chat-tab" id="chat-tab" type="button" role="tab" aria-selected="true" aria-controls="chat-thread" tabindex="0" data-chat-tab="chat">Chat</button>
+          <button class="chat-tab" id="merchant-tab" type="button" role="tab" aria-selected="false" aria-controls="merchant-panel" tabindex="-1" data-chat-tab="merchants">UPI Merchants</button>
+        </div>
+
+        <div class="chat-thread" id="chat-thread" role="tabpanel" aria-labelledby="chat-tab" tabindex="0" aria-live="polite" aria-label="Chat messages">
           <article class="bot-message welcome-message">
             <div class="message-avatar" aria-hidden="true">N</div>
             <div class="message-body">
@@ -61,6 +66,9 @@
             </div>
           </article>
         </div>
+        <section class="merchant-panel" id="merchant-panel" role="tabpanel" aria-labelledby="merchant-tab" tabindex="0" hidden>
+          <p class="merchant-panel-empty">Choose a country in the Chat tab to view sample merchant names and directions.</p>
+        </section>
 
         <div class="composer-dock">
           <div class="chat-shortcuts" aria-label="Quick actions"></div>
@@ -71,16 +79,19 @@
               name="question"
               maxlength="240"
               autocomplete="off"
-              placeholder="Ask about UPI or anything else"
+              placeholder="Ask anything about your destination..."
               rows="1"
               required
             ></textarea>
-            <button type="submit" aria-label="Send message" disabled>
-              <span class="sr-only">Send message</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-              </svg>
-            </button>
+            <div class="chat-composer-footer">
+              <span class="chat-composer-hint">Enter to send · Shift + Enter for a new line</span>
+              <button type="submit" aria-label="Send message" disabled>
+                <span class="sr-only">Send message</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </button>
+            </div>
           </form>
         </div>
       </section>
