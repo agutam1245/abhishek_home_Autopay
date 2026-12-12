@@ -1,5 +1,6 @@
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
+const chatInputLabel = document.querySelector("#chat-input-label");
 const chatThread = document.querySelector("#chat-thread");
 const chatPanel = document.querySelector("#chat-panel");
 const chatShortcuts = document.querySelector(".chat-shortcuts");
@@ -9,6 +10,7 @@ const demoFxBadge = document.querySelector("#demo-fx-badge");
 const demoFxRate = document.querySelector("#demo-fx-rate");
 const fxBar = demoFxBadge.closest(".fx-bar");
 let selectedMarketCode = null;
+let travelChatActive = false;
 const pendingBotReplies = [];
 const conversation = [];
 let botIsTyping = false;
@@ -584,7 +586,10 @@ function addBotMessage(reply) {
   if (reply.merchants) appendMerchantList(content, reply);
   if (reply.places) appendPlacesList(content, reply.places);
 
-  (reply.actions || []).forEach((action) => {
+  const visibleActions = travelChatActive
+    ? (reply.actions || []).filter((action) => action.type !== "prompt" && action.type !== "start-chat")
+    : reply.actions || [];
+  visibleActions.forEach((action) => {
     if (action.href) {
       const link = createTextElement("a", "chat-action", action.label);
       link.href = action.href;
@@ -699,6 +704,13 @@ function selectMarket(market) {
 }
 
 function updateShortcuts() {
+  if (travelChatActive) {
+    chatShortcuts.replaceChildren();
+    chatShortcuts.hidden = true;
+    return;
+  }
+
+  chatShortcuts.hidden = false;
   const prompts = [
     { label: "Nearby Merchant", prompt: "Find nearby merchants", icon: "location" },
     { label: "Pay with UPI", action: "pay-with-upi" }
@@ -861,9 +873,8 @@ function countrySummaryReply(market) {
         prompt: `Tell me about famous attractions, shopping destinations, and local experiences in ${market.name}.`
       },
       {
-        type: "prompt",
+        type: "start-chat",
         label: "Let's chat",
-        prompt: `Tell me about ${market.name}'s culture, food, lifestyle, and interesting facts.`
       },
       {
         label: "Pay by UPI · PhonePe",
@@ -873,6 +884,21 @@ function countrySummaryReply(market) {
       }
     ]
   };
+}
+
+function startTravelChat(button) {
+  const market = selectedMarket();
+  if (!market) return;
+
+  travelChatActive = true;
+  updateShortcuts();
+  button.closest(".message-body").querySelectorAll(".chat-action").forEach((action) => action.remove());
+  chatInput.placeholder = "Message your travel guide";
+  chatInputLabel.textContent = "Message your travel guide";
+  queueBotReply(() => ({
+    text: `Of course! I’m here to help with your trip to ${market.name}. Ask me anything, and I’ll keep it simple. What would you like to know?`
+  }));
+  chatInput.focus();
 }
 
 function payWithUpiReply() {
@@ -1213,6 +1239,8 @@ chatThread.addEventListener("click", (event) => {
     }
   } else if (button.dataset.chatAction === "prompt") {
     submitQuestion(button.dataset.prompt || "");
+  } else if (button.dataset.chatAction === "start-chat") {
+    startTravelChat(button);
   } else if (button.dataset.chatAction === "activation-guide") {
     addBotMessage(tpapActivationGuideReply());
   }

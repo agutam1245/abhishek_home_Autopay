@@ -229,7 +229,7 @@ a { color: inherit; text-decoration: none; }
   scrollbar-width: thin;
 }
 
-.chat-panel--welcome .chat-thread { justify-content: center; }
+.chat-panel--welcome .chat-thread { justify-content: flex-start; padding-top: 0; }
 .chat-panel--conversation .chat-thread { justify-content: flex-start; }
 
 .bot-message, .user-message { display: flex; align-items: flex-start; gap: 10px; animation: message-in .24s ease-out both; }
@@ -586,7 +586,7 @@ a { color: inherit; text-decoration: none; }
 .chat-composer button:disabled { cursor: not-allowed; opacity: .45; }
 
 @media (max-width: 600px) {
-  .chat-panel--welcome .chat-thread { padding-top: 20px; padding-bottom: 20px; }
+  .chat-panel--welcome .chat-thread { padding-top: 0; padding-bottom: 20px; }
   .chat-panel--conversation .composer-dock { animation: composer-settle .22s ease-out both; }
 }
 
