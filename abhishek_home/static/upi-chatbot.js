@@ -1089,6 +1089,8 @@ function startTravelChat(button) {
   if (!selectedMarket()) return;
 
   travelChatActive = true;
+  conversation.length = 0;
+  chatThread.replaceChildren();
   updateShortcuts();
   const actionGroup = button.closest(".chat-action-group");
   if (actionGroup) actionGroup.remove();
@@ -1179,7 +1181,7 @@ function getLocalReply(question) {
   if (market && (isMarketNameOnly || hasMarketContext)) {
     const merchantIntent = /\b(merchants?|stores?|shops?|nearby|nearest|map|coordinates?|pins?)\b/.test(text);
     if (merchantIntent) return marketDemoReply(market, market.center, "city centre");
-    return countrySummaryReply(market);
+    if (!travelChatActive) return countrySummaryReply(market);
   }
 
   if (/\b(nearby|nearest|near me|my location|coordinates|gps|find merchants)\b/.test(text)) {
