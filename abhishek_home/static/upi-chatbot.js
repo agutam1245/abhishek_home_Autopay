@@ -424,8 +424,12 @@ function resizeChatInput() {
 }
 
 function updateAppViewportHeight() {
-  const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const viewport = window.visualViewport;
+  const viewportHeight = viewport ? viewport.height : window.innerHeight;
+  const viewportTop = viewport ? viewport.offsetTop : 0;
   document.documentElement.style.setProperty("--app-height", `${viewportHeight}px`);
+  document.documentElement.style.setProperty("--app-offset-top", `${viewportTop}px`);
+  document.documentElement.style.setProperty("--app-layout-height", `${viewportHeight + viewportTop}px`);
 }
 
 function addSvgElement(svg, name, attributes, text) {
@@ -1490,4 +1494,5 @@ if (window.visualViewport) {
     updateAppViewportHeight();
     if (document.activeElement === chatInput) scrollChatToLatest("auto");
   });
+  window.visualViewport.addEventListener("scroll", updateAppViewportHeight);
 }
