@@ -26,22 +26,79 @@ let botIsTyping = false;
 
 const markets = [
   {
-    code: "IN", name: "India", city: "Mumbai", aliases: ["mumbai", "bombay"],
-    currency: "INR", demoFxRate: "1.00", qrName: "UPI QR",
+    code: "US", name: "USA", city: "New York", aliases: ["united states", "america"],
+    currency: "USD", demoFxRate: "0.012", qrName: "QR payment methods shown in your UPI app",
     shopTypes: ["cafes", "restaurants", "local shops"],
-    attractions: ["Gateway of India", "Marine Drive", "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya"],
-    center: [19.076, 72.8777],
+    attractions: ["Central Park", "the Statue of Liberty", "the Metropolitan Museum of Art"],
+    center: [40.758, -73.9855],
     merchants: [
-      { name: "Harbour Sample Cafe", lat: 18.943, lng: 72.8238 },
-      { name: "Bandra Sample Bazaar", lat: 19.0596, lng: 72.8295 },
-      { name: "Gateway UPI Sample Store", lat: 18.922, lng: 72.8347 },
-      { name: "Marine Drive Sample Books", lat: 19.0677, lng: 72.8768 },
-      { name: "Fort Sample Coffee House", lat: 19.0749, lng: 72.8312 },
-      { name: "Colaba Sample Handicrafts", lat: 18.9197, lng: 72.8314 },
-      { name: "Churchgate Sample Bakery", lat: 18.9322, lng: 72.8271 },
-      { name: "Kala Ghoda Sample Gallery", lat: 18.9286, lng: 72.8318 },
-      { name: "Crawford Sample Market", lat: 18.9478, lng: 72.8351 },
-      { name: "Worli Sample Food Stop", lat: 19.0144, lng: 72.8179 }
+      { name: "Midtown Sample Cafe", lat: 40.7584, lng: -73.9849 },
+      { name: "Times Square Sample Shop", lat: 40.759, lng: -73.9845 },
+      { name: "Bryant Park Sample Books", lat: 40.7536, lng: -73.9832 },
+      { name: "Central Park Sample Gifts", lat: 40.7681, lng: -73.9819 },
+      { name: "Chelsea Sample Bakery", lat: 40.7422, lng: -74.0064 },
+      { name: "SoHo Sample Tea House", lat: 40.7233, lng: -73.999 },
+      { name: "Grand Central Sample Market", lat: 40.7527, lng: -73.9772 },
+      { name: "Flatiron Sample Food Stop", lat: 40.7411, lng: -73.9897 },
+      { name: "Hudson Yards Sample Cafe", lat: 40.7505, lng: -74.005 },
+      { name: "Upper West Sample Crafts", lat: 40.787, lng: -73.975 }
+    ]
+  },
+  {
+    code: "QA", name: "Qatar", city: "Doha", aliases: [],
+    currency: "QAR", demoFxRate: "0.044", qrName: "QR payment methods shown in your UPI app",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
+    attractions: ["Souq Waqif", "Museum of Islamic Art", "the Doha Corniche"],
+    center: [25.2854, 51.531],
+    merchants: [
+      { name: "Corniche Sample Cafe", lat: 25.2858, lng: 51.5316 },
+      { name: "Souq Sample Crafts", lat: 25.2867, lng: 51.5331 },
+      { name: "Msheireb Sample Bookshop", lat: 25.2851, lng: 51.5282 },
+      { name: "Museum Park Sample Gifts", lat: 25.2959, lng: 51.5392 },
+      { name: "West Bay Sample Bakery", lat: 25.3218, lng: 51.5314 },
+      { name: "Katara Sample Tea House", lat: 25.3602, lng: 51.4859 },
+      { name: "The Pearl Sample Market", lat: 25.3718, lng: 51.5507 },
+      { name: "Lusail Sample Snack Bar", lat: 25.4206, lng: 51.4903 },
+      { name: "Al Sadd Sample Grocer", lat: 25.2852, lng: 51.4987 },
+      { name: "Education City Sample Cafe", lat: 25.3141, lng: 51.4389 }
+    ]
+  },
+  {
+    code: "KH", name: "Cambodia", city: "Phnom Penh", aliases: ["cambodja"],
+    currency: "KHR", demoFxRate: "49.0", qrName: "QR payment methods shown in your UPI app",
+    shopTypes: ["cafes", "restaurants", "local markets"],
+    attractions: ["Royal Palace", "Wat Phnom", "Tuol Sleng Genocide Museum"],
+    center: [11.5564, 104.9282],
+    merchants: [
+      { name: "Riverside Sample Cafe", lat: 11.5682, lng: 104.9301 },
+      { name: "Central Market Sample Stall", lat: 11.5715, lng: 104.9217 },
+      { name: "Palace Sample Gift Shop", lat: 11.5621, lng: 104.9314 },
+      { name: "Wat Phnom Sample Books", lat: 11.5767, lng: 104.9232 },
+      { name: "BKK Sample Bakery", lat: 11.5488, lng: 104.9249 },
+      { name: "Toul Tom Poung Sample Crafts", lat: 11.5426, lng: 104.9158 },
+      { name: "Bassac Lane Sample Tea House", lat: 11.5501, lng: 104.9311 },
+      { name: "Olympic Market Sample Shop", lat: 11.5552, lng: 104.9189 },
+      { name: "Independence Monument Sample Cafe", lat: 11.5569, lng: 104.9288 },
+      { name: "Russian Market Sample Snacks", lat: 11.5411, lng: 104.9166 }
+    ]
+  },
+  {
+    code: "MY", name: "Malaysia", city: "Kuala Lumpur", aliases: ["malaysia"],
+    currency: "MYR", demoFxRate: "0.054", qrName: "QR payment methods shown in your UPI app",
+    shopTypes: ["cafes", "restaurants", "local markets"],
+    attractions: ["Petronas Twin Towers", "Batu Caves", "Central Market"],
+    center: [3.139, 101.6869],
+    merchants: [
+      { name: "KLCC Sample Cafe", lat: 3.1579, lng: 101.7116 },
+      { name: "Central Market Sample Crafts", lat: 3.1457, lng: 101.6958 },
+      { name: "Bukit Bintang Sample Bakery", lat: 3.1466, lng: 101.7102 },
+      { name: "Chinatown Sample Tea Shop", lat: 3.1421, lng: 101.6977 },
+      { name: "Merdeka Square Sample Books", lat: 3.1488, lng: 101.6935 },
+      { name: "KL Tower Sample Gifts", lat: 3.1528, lng: 101.7038 },
+      { name: "Brickfields Sample Market", lat: 3.1319, lng: 101.6864 },
+      { name: "Kampung Baru Sample Food Stop", lat: 3.1612, lng: 101.7057 },
+      { name: "Bangsar Sample Grocer", lat: 3.1292, lng: 101.6713 },
+      { name: "TRX Sample Snack Bar", lat: 3.1414, lng: 101.7198 }
     ]
   },
   {
@@ -121,25 +178,6 @@ const markets = [
     ]
   },
   {
-    code: "MU", name: "Mauritius", city: "Port Louis", aliases: [],
-    currency: "MUR", demoFxRate: "0.55", qrName: "MauCAS QR",
-    shopTypes: ["cafes", "restaurants", "souvenir shops"],
-    attractions: ["Aapravasi Ghat", "Fort Adelaide", "Caudan Waterfront"],
-    center: [-20.1609, 57.5012],
-    merchants: [
-      { name: "Harbour Sample Cafe", lat: -20.1612, lng: 57.5015 },
-      { name: "Caudan Sample Shop", lat: -20.1588, lng: 57.5005 },
-      { name: "Market Square Sample Crafts", lat: -20.1628, lng: 57.5041 },
-      { name: "Jummah Sample Bookshop", lat: -20.1602, lng: 57.5027 },
-      { name: "Waterfront Sample Bakery", lat: -20.1579, lng: 57.4992 },
-      { name: "China Town Sample Tea House", lat: -20.1637, lng: 57.5072 },
-      { name: "Champ de Mars Sample Snacks", lat: -20.1648, lng: 57.5032 },
-      { name: "Port Louis Sample Gift Shop", lat: -20.1594, lng: 57.4981 },
-      { name: "Le Pouce Sample Cafe", lat: -20.1657, lng: 57.5102 },
-      { name: "Rivulet Sample Market", lat: -20.1568, lng: 57.5036 }
-    ]
-  },
-  {
     code: "LK", name: "Sri Lanka", city: "Colombo", aliases: [],
     currency: "LKR", demoFxRate: "3.20", qrName: "LankaQR",
     shopTypes: ["cafes", "restaurants", "local shops"],
@@ -176,18 +214,43 @@ const markets = [
       { name: "Saint-Germain Sample Market", lat: 48.8536, lng: 2.3338 },
       { name: "Trocadero Sample Snack Bar", lat: 48.8627, lng: 2.2874 }
     ]
+  },
+  {
+    code: "MU", name: "Mauritius", city: "Port Louis", aliases: [],
+    currency: "MUR", demoFxRate: "0.55", qrName: "MauCAS QR",
+    shopTypes: ["cafes", "restaurants", "souvenir shops"],
+    attractions: ["Aapravasi Ghat", "Fort Adelaide", "Caudan Waterfront"],
+    center: [-20.1609, 57.5012],
+    merchants: [
+      { name: "Harbour Sample Cafe", lat: -20.1612, lng: 57.5015 },
+      { name: "Caudan Sample Shop", lat: -20.1588, lng: 57.5005 },
+      { name: "Market Square Sample Crafts", lat: -20.1628, lng: 57.5041 },
+      { name: "Jummah Sample Bookshop", lat: -20.1602, lng: 57.5027 },
+      { name: "Waterfront Sample Bakery", lat: -20.1579, lng: 57.4992 },
+      { name: "China Town Sample Tea House", lat: -20.1637, lng: 57.5072 },
+      { name: "Champ de Mars Sample Snacks", lat: -20.1648, lng: 57.5032 },
+      { name: "Port Louis Sample Gift Shop", lat: -20.1594, lng: 57.4981 },
+      { name: "Le Pouce Sample Cafe", lat: -20.1657, lng: 57.5102 },
+      { name: "Rivulet Sample Market", lat: -20.1568, lng: 57.5036 }
+    ]
   }
 ];
 
+const marketOrder = ["NP", "BT", "LK", "SG", "AE", "FR", "KH", "MY", "QA", "US", "MU"];
+markets.sort((left, right) => marketOrder.indexOf(left.code) - marketOrder.indexOf(right.code));
+
 const marketCards = {
+  US: { flag: "🇺🇸" },
+  QA: { flag: "🇶🇦" },
+  KH: { flag: "🇰🇭" },
+  MY: { flag: "🇲🇾" },
   NP: { flag: "🇳🇵" },
   BT: { flag: "🇧🇹" },
   SG: { flag: "🇸🇬" },
   AE: { flag: "🇦🇪" },
-  MU: { flag: "🇲🇺" },
   LK: { flag: "🇱🇰" },
   FR: { flag: "🇫🇷" },
-  IN: { flag: "🇮🇳" }
+  MU: { flag: "🇲🇺" }
 };
 
 const appGuides = [
@@ -334,8 +397,16 @@ function appendFormattedText(element, text) {
   element.append(document.createTextNode(text.slice(cursor)));
 }
 
-function scrollChatToLatest() {
+function scrollChatToLatest(behavior) {
   window.requestAnimationFrame(() => {
+    if (behavior === "auto") {
+      const previousBehavior = chatThread.style.scrollBehavior;
+      chatThread.style.scrollBehavior = "auto";
+      chatThread.scrollTop = chatThread.scrollHeight;
+      chatThread.style.scrollBehavior = previousBehavior;
+      return;
+    }
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     chatThread.scrollTo({
       top: chatThread.scrollHeight,
@@ -904,9 +975,7 @@ function marketDemoReply(market, origin, originLabel) {
   const userLocationLink = originLabel === "shared location"
     ? [{ label: "Open your shared coordinates in Google Maps ↗", href: mapsUrl(origin[0], origin[1]), external: true }]
     : [];
-  const contextLine = market.code === "IN"
-    ? "Mumbai pins are domestic UPI examples, not cross-border payments."
-    : isDubai
+  const contextLine = isDubai
     ? "These Dubai listings are fictional examples, not verified businesses."
     : "A country being listed here does not mean every shop or app accepts UPI.";
 
@@ -997,7 +1066,7 @@ function countrySummaryReply(market) {
         `QR to look for: ${market.qrName}.`,
         `Famous places: ${market.attractions.map((place) => `**${place}**`).join(", ")}.`,
         `Nearby shops to check: ${market.shopTypes.map((shop) => `**${shop}**`).join(", ")}; UPI support varies by shop.`,
-        `Indicative guide rate: ${rate} (not live). Your UPI app shows the final amount before approval.`
+        `Indicative guide rate: ${rate} (not live). Your UPI app shows the final amount before you confirm the transaction.`
       ]
     },
     actions: [
@@ -1102,7 +1171,7 @@ function getLocalReply(question) {
   }
 
   if (market && (isMarketNameOnly || hasMarketContext)) {
-    const merchantIntent = /\b(merchants?|stores?|shops?|nearby|nearest|map|coordinates?|pins?|mumbai|bombay)\b/.test(text);
+    const merchantIntent = /\b(merchants?|stores?|shops?|nearby|nearest|map|coordinates?|pins?)\b/.test(text);
     if (merchantIntent) return marketDemoReply(market, market.center, "city centre");
     return countrySummaryReply(market);
   }
@@ -1114,7 +1183,7 @@ function getLocalReply(question) {
 
   if (/\b(country options|show countries|which countries (support|accept)|where can i (use|pay with) upi|upi available in which countries)\b/.test(text)) {
     return {
-      text: "Choose a country from the options in this chat or type its name. I can show sample pins for India (Mumbai), Nepal, Bhutan, Singapore, the UAE, Mauritius, Sri Lanka, and France.",
+      text: "Choose a country from the options in this chat or type its name. I can show sample pins for Nepal, Bhutan, Sri Lanka, Singapore, the UAE, France, Cambodia, Malaysia, Qatar, the USA, and Mauritius.",
       card: {
         title: "A quick availability note",
         lines: ["These are informational examples, not a live list of merchants. Check your TPAP and bank for current country support."]
@@ -1135,7 +1204,7 @@ function getLocalReply(question) {
 
   if (/\b(fee|fees|charge|charges|exchange|rate|currency|limit|cost)\b/.test(text)) {
     return {
-      text: "International payment fees and exchange rates depend on your TPAP, bank, merchant, and payment route. Check the final amount and any fee shown in your app before approving.",
+      text: "International payment fees and exchange rates depend on your TPAP, bank, merchant, and payment route. Check the final amount and any fee shown in your app before you confirm the transaction.",
       card: {
         title: "Never approve an unclear amount",
         lines: ["If the displayed currency conversion or INR debit is unclear, cancel and contact your bank or app provider."]
@@ -1414,5 +1483,8 @@ updateSendButton();
 updateAppViewportHeight();
 window.addEventListener("resize", updateAppViewportHeight);
 if (window.visualViewport) {
-  window.visualViewport.addEventListener("resize", updateAppViewportHeight);
+  window.visualViewport.addEventListener("resize", () => {
+    updateAppViewportHeight();
+    if (document.activeElement === chatInput) scrollChatToLatest("auto");
+  });
 }

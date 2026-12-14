@@ -257,6 +257,7 @@ a { color: inherit; text-decoration: none; }
     var(--surface);
   overscroll-behavior: contain;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
   scrollbar-color: #c9c4e6 transparent;
   scrollbar-width: thin;
 }
@@ -269,6 +270,7 @@ a { color: inherit; text-decoration: none; }
   padding: 20px;
   background: var(--surface);
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .merchant-panel h2 { margin: 0 0 6px; font-size: 18px; }
@@ -760,6 +762,7 @@ a { color: inherit; text-decoration: none; }
   .chat-shortcuts { gap: 6px; margin-bottom: 8px; }
   .shortcut { min-height: 44px; padding: 7px 10px; font-size: 12px; }
   .chat-composer { min-height: 80px; padding: 8px 9px 6px 12px; }
+  .chat-composer textarea { font-size: 16px; }
 }
 
 @media (max-width: 380px) {

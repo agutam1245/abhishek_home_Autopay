@@ -46,7 +46,7 @@ class ChatApiTests(unittest.TestCase):
                     {"role": "user", "content": "Hi"},
                     {"role": "assistant", "content": "Hello"},
                     {"role": "user", "content": "How are you?"}
-                ], "destination": "India"}
+                ], "destination": "Mauritius"}
             )
 
         self.assertEqual(response.status_code, 200)
@@ -60,8 +60,9 @@ class ChatApiTests(unittest.TestCase):
             ["user", "model", "user"]
         )
         self.assertIn("UPI PIN", upstream_body["systemInstruction"]["parts"][0]["text"])
+        self.assertIn("before they confirm the transaction", upstream_body["systemInstruction"]["parts"][0]["text"])
         self.assertIn("conversation relaxed, light, and reassuring", upstream_body["systemInstruction"]["parts"][0]["text"])
-        self.assertIn("The traveller selected India", upstream_body["systemInstruction"]["parts"][0]["text"])
+        self.assertIn("The traveller selected Mauritius", upstream_body["systemInstruction"]["parts"][0]["text"])
 
     def test_rejects_unsupported_chat_destination(self):
         response = self.client.post(
@@ -69,6 +70,18 @@ class ChatApiTests(unittest.TestCase):
             json={
                 "messages": [{"role": "user", "content": "What should I see?"}],
                 "destination": "Atlantis"
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("supported destination", response.get_json()["error"].lower())
+
+    def test_rejects_removed_india_destination(self):
+        response = self.client.post(
+            "/api/chat",
+            json={
+                "messages": [{"role": "user", "content": "What should I see?"}],
+                "destination": "India"
             }
         )
 

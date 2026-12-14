@@ -17,14 +17,17 @@ DEFAULT_MODEL = "gemini-3.1-flash-lite"
 MAX_MESSAGES = 12
 MAX_MESSAGE_LENGTH = 4000
 SUPPORTED_DESTINATIONS = frozenset({
-    "India",
     "Nepal",
     "Bhutan",
+    "Sri Lanka",
     "Singapore",
     "United Arab Emirates",
-    "Mauritius",
-    "Sri Lanka",
     "France",
+    "Cambodia",
+    "Malaysia",
+    "Qatar",
+    "USA",
+    "Mauritius",
 })
 
 SYSTEM_INSTRUCTION = (
@@ -46,7 +49,8 @@ SYSTEM_INSTRUCTION = (
     "shop names, live hours, prices, fares, or merchant acceptance. The app "
     "already displays country-specific UPI details, so repeat its QR/network "
     "or indicative rate only when relevant. For payments, explain that the "
-    "merchant must support the network and the UPI app shows the final amount. "
+    "merchant must support the network. Tell travellers their UPI app shows "
+    "the final amount before they confirm the transaction. "
     "The PhonePe action only opens the app or its store listing; it never "
     "starts a payment. Do not claim a shop accepts UPI unless verified merchant "
     "data explicitly says so. Google Places listings are nearby businesses "
