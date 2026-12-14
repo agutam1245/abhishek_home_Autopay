@@ -18,6 +18,8 @@ const locationStatus = document.querySelector("#location-status");
 const demoFxBadge = document.querySelector("#demo-fx-badge");
 const demoFxRate = document.querySelector("#demo-fx-rate");
 const fxBar = demoFxBadge.closest(".fx-bar");
+const isAppleMobileDevice = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let selectedMarketCode = null;
 let travelChatActive = false;
 const pendingBotReplies = [];
@@ -1374,7 +1376,8 @@ chatForm.addEventListener("submit", (event) => {
   chatInput.value = "";
   resizeChatInput();
   updateSendButton();
-  chatInput.focus();
+  if (isAppleMobileDevice) chatInput.blur();
+  else chatInput.focus();
 });
 
 function updateSendButton() {
