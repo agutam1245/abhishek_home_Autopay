@@ -9,6 +9,10 @@ const merchantTab = document.querySelector("#merchant-tab");
 const merchantPanel = document.querySelector("#merchant-panel");
 const merchantDirectoryContent = document.querySelector("#merchant-directory-content");
 const merchantShortcuts = document.querySelector(".merchant-shortcuts");
+const merchantSearchToggle = document.querySelector("#merchant-search-toggle");
+const merchantSearchField = document.querySelector("#merchant-search-field");
+const merchantSearchInput = document.querySelector("#merchant-search-input");
+const merchantSearchEmpty = document.querySelector("#merchant-search-empty");
 const sendButton = chatForm.querySelector('button[type="submit"]');
 const locationStatus = document.querySelector("#location-status");
 const demoFxBadge = document.querySelector("#demo-fx-badge");
@@ -30,7 +34,14 @@ const markets = [
     merchants: [
       { name: "Harbour Sample Cafe", lat: 18.943, lng: 72.8238 },
       { name: "Bandra Sample Bazaar", lat: 19.0596, lng: 72.8295 },
-      { name: "Gateway UPI Sample Store", lat: 18.922, lng: 72.8347 }
+      { name: "Gateway UPI Sample Store", lat: 18.922, lng: 72.8347 },
+      { name: "Marine Drive Sample Books", lat: 19.0677, lng: 72.8768 },
+      { name: "Fort Sample Coffee House", lat: 19.0749, lng: 72.8312 },
+      { name: "Colaba Sample Handicrafts", lat: 18.9197, lng: 72.8314 },
+      { name: "Churchgate Sample Bakery", lat: 18.9322, lng: 72.8271 },
+      { name: "Kala Ghoda Sample Gallery", lat: 18.9286, lng: 72.8318 },
+      { name: "Crawford Sample Market", lat: 18.9478, lng: 72.8351 },
+      { name: "Worli Sample Food Stop", lat: 19.0144, lng: 72.8179 }
     ]
   },
   {
@@ -41,7 +52,15 @@ const markets = [
     center: [27.7152, 85.3124],
     merchants: [
       { name: "Himal Sample Cafe", lat: 27.7157, lng: 85.3129 },
-      { name: "Thamel Sample Mart", lat: 27.7116, lng: 85.3174 }
+      { name: "Thamel Sample Mart", lat: 27.7116, lng: 85.3174 },
+      { name: "Durbar Square Sample Crafts", lat: 27.7048, lng: 85.3076 },
+      { name: "Patan Sample Tea House", lat: 27.6767, lng: 85.3251 },
+      { name: "Boudha Sample Souvenirs", lat: 27.7215, lng: 85.3622 },
+      { name: "Lazimpat Sample Bakery", lat: 27.7237, lng: 85.3219 },
+      { name: "Garden Sample Kitchen", lat: 27.7128, lng: 85.3186 },
+      { name: "Kantipath Sample Books", lat: 27.7094, lng: 85.3152 },
+      { name: "Swayambhu Sample Snacks", lat: 27.7148, lng: 85.2908 },
+      { name: "Asan Sample Market Stall", lat: 27.7079, lng: 85.3096 }
     ]
   },
   {
@@ -52,7 +71,15 @@ const markets = [
     center: [27.4728, 89.639],
     merchants: [
       { name: "Mountain Sample Cafe", lat: 27.4732, lng: 89.6394 },
-      { name: "Clocktower Sample Shop", lat: 27.4708, lng: 89.6398 }
+      { name: "Clocktower Sample Shop", lat: 27.4708, lng: 89.6398 },
+      { name: "Norzin Sample Bookshop", lat: 27.4717, lng: 89.6382 },
+      { name: "Changlimithang Sample Cafe", lat: 27.4659, lng: 89.6421 },
+      { name: "Motithang Sample Crafts", lat: 27.4774, lng: 89.6317 },
+      { name: "Memorial Sample Tea House", lat: 27.4782, lng: 89.6385 },
+      { name: "Tashichho Sample Gifts", lat: 27.4871, lng: 89.6392 },
+      { name: "Weekend Market Sample Stall", lat: 27.4691, lng: 89.6371 },
+      { name: "Babesa Sample Bakery", lat: 27.4337, lng: 89.6578 },
+      { name: "Olakha Sample Grocer", lat: 27.4458, lng: 89.6586 }
     ]
   },
   {
@@ -63,7 +90,15 @@ const markets = [
     center: [1.3048, 103.8318],
     merchants: [
       { name: "Orchard Sample Cafe", lat: 1.3042, lng: 103.8321 },
-      { name: "Riverfront Sample Shop", lat: 1.2895, lng: 103.8467 }
+      { name: "Riverfront Sample Shop", lat: 1.2895, lng: 103.8467 },
+      { name: "Botanic Sample Bookstore", lat: 1.3138, lng: 103.8159 },
+      { name: "Kampong Sample Bakery", lat: 1.3026, lng: 103.8597 },
+      { name: "Marina Sample Souvenirs", lat: 1.2839, lng: 103.8607 },
+      { name: "Little India Sample Cafe", lat: 1.3062, lng: 103.8518 },
+      { name: "Chinatown Sample Tea Shop", lat: 1.2837, lng: 103.8444 },
+      { name: "Civic District Sample Gifts", lat: 1.2942, lng: 103.8511 },
+      { name: "Tiong Bahru Sample Market", lat: 1.2848, lng: 103.8321 },
+      { name: "Bugis Sample Snack House", lat: 1.3008, lng: 103.8551 }
     ]
   },
   {
@@ -74,7 +109,15 @@ const markets = [
     center: [25.2048, 55.2708],
     merchants: [
       { name: "Desert Sample Cafe", lat: 25.2051, lng: 55.2712, offer: "10% off · illustrative only, not redeemable" },
-      { name: "Creekside Sample Store", lat: 25.2123, lng: 55.2796 }
+      { name: "Creekside Sample Store", lat: 25.2123, lng: 55.2796 },
+      { name: "Downtown Sample Bookshop", lat: 25.1974, lng: 55.2742 },
+      { name: "Jumeirah Sample Bakery", lat: 25.2043, lng: 55.2408 },
+      { name: "Al Fahidi Sample Crafts", lat: 25.2637, lng: 55.2972 },
+      { name: "Marina Sample Coffee Stop", lat: 25.0806, lng: 55.1403 },
+      { name: "Deira Sample Market Stall", lat: 25.2706, lng: 55.3092 },
+      { name: "Business Bay Sample Deli", lat: 25.1878, lng: 55.2654 },
+      { name: "City Walk Sample Gifts", lat: 25.2107, lng: 55.2616 },
+      { name: "Al Seef Sample Tea House", lat: 25.2615, lng: 55.3001 }
     ]
   },
   {
@@ -85,7 +128,15 @@ const markets = [
     center: [-20.1609, 57.5012],
     merchants: [
       { name: "Harbour Sample Cafe", lat: -20.1612, lng: 57.5015 },
-      { name: "Caudan Sample Shop", lat: -20.1588, lng: 57.5005 }
+      { name: "Caudan Sample Shop", lat: -20.1588, lng: 57.5005 },
+      { name: "Market Square Sample Crafts", lat: -20.1628, lng: 57.5041 },
+      { name: "Jummah Sample Bookshop", lat: -20.1602, lng: 57.5027 },
+      { name: "Waterfront Sample Bakery", lat: -20.1579, lng: 57.4992 },
+      { name: "China Town Sample Tea House", lat: -20.1637, lng: 57.5072 },
+      { name: "Champ de Mars Sample Snacks", lat: -20.1648, lng: 57.5032 },
+      { name: "Port Louis Sample Gift Shop", lat: -20.1594, lng: 57.4981 },
+      { name: "Le Pouce Sample Cafe", lat: -20.1657, lng: 57.5102 },
+      { name: "Rivulet Sample Market", lat: -20.1568, lng: 57.5036 }
     ]
   },
   {
@@ -96,7 +147,15 @@ const markets = [
     center: [6.9271, 79.8612],
     merchants: [
       { name: "Colombo Sample Cafe", lat: 6.9274, lng: 79.8616 },
-      { name: "Fort Sample Store", lat: 6.9345, lng: 79.8428 }
+      { name: "Fort Sample Store", lat: 6.9345, lng: 79.8428 },
+      { name: "Galle Face Sample Snacks", lat: 6.9225, lng: 79.8452 },
+      { name: "Pettah Sample Market Stall", lat: 6.9361, lng: 79.8504 },
+      { name: "Cinnamon Gardens Sample Books", lat: 6.9107, lng: 79.8618 },
+      { name: "Kollupitiya Sample Tea Shop", lat: 6.9004, lng: 79.8537 },
+      { name: "Bambalapitiya Sample Bakery", lat: 6.8932, lng: 79.8561 },
+      { name: "Slave Island Sample Gifts", lat: 6.9215, lng: 79.8532 },
+      { name: "Town Hall Sample Cafe", lat: 6.9148, lng: 79.8663 },
+      { name: "Dutch Hospital Sample Crafts", lat: 6.9342, lng: 79.8437 }
     ]
   },
   {
@@ -107,7 +166,15 @@ const markets = [
     center: [48.8566, 2.3522],
     merchants: [
       { name: "Paris Sample Cafe", lat: 48.8569, lng: 2.3525 },
-      { name: "Rive Sample Market", lat: 48.8602, lng: 2.3376 }
+      { name: "Rive Sample Market", lat: 48.8602, lng: 2.3376 },
+      { name: "Louvre Sample Bookshop", lat: 48.8613, lng: 2.3358 },
+      { name: "Latin Quarter Sample Bakery", lat: 48.8509, lng: 2.3431 },
+      { name: "Marais Sample Tea House", lat: 48.8571, lng: 2.3624 },
+      { name: "Montmartre Sample Crafts", lat: 48.8868, lng: 2.3431 },
+      { name: "Opera Sample Gift Shop", lat: 48.8718, lng: 2.3322 },
+      { name: "Bastille Sample Cafe", lat: 48.8532, lng: 2.3691 },
+      { name: "Saint-Germain Sample Market", lat: 48.8536, lng: 2.3338 },
+      { name: "Trocadero Sample Snack Bar", lat: 48.8627, lng: 2.2874 }
     ]
   }
 ];
@@ -281,6 +348,11 @@ function resizeChatInput() {
   chatInput.style.height = "auto";
   chatInput.style.height = `${Math.min(chatInput.scrollHeight, 144)}px`;
   chatInput.style.overflowY = chatInput.scrollHeight > 144 ? "auto" : "hidden";
+}
+
+function updateAppViewportHeight() {
+  const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty("--app-height", `${viewportHeight}px`);
 }
 
 function addSvgElement(svg, name, attributes, text) {
@@ -516,6 +588,7 @@ function appendMerchantList(content, reply) {
 function renderMerchantTab() {
   const market = selectedMarket();
   merchantDirectoryContent.replaceChildren();
+  merchantSearchEmpty.hidden = true;
   if (!market) {
     merchantDirectoryContent.append(createTextElement("p", "merchant-panel-empty", "Choose a country in the Chat tab to view sample merchant names and directions."));
     return;
@@ -526,6 +599,19 @@ function renderMerchantTab() {
     createTextElement("p", "", "Open Directions to view each sample pin in Google Maps.")
   );
   appendMerchantList(merchantDirectoryContent, marketDemoReply(market, market.center, "city centre"));
+  filterMerchantListings();
+}
+
+function filterMerchantListings() {
+  const query = merchantSearchInput.value.trim().toLocaleLowerCase();
+  const rows = Array.from(merchantDirectoryContent.querySelectorAll(".merchant-demo-row"));
+  let visibleCount = 0;
+  rows.forEach((row) => {
+    const matches = !query || row.textContent.toLocaleLowerCase().includes(query);
+    row.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+  merchantSearchEmpty.hidden = !query || visibleCount > 0;
 }
 
 function activateChatTab(tabName) {
@@ -1219,7 +1305,7 @@ chatForm.addEventListener("submit", (event) => {
   chatInput.value = "";
   resizeChatInput();
   updateSendButton();
-  chatInput.blur();
+  chatInput.focus();
 });
 
 function updateSendButton() {
@@ -1257,6 +1343,24 @@ chatTabs.addEventListener("keydown", (event) => {
   const nextTab = tabs[nextIndex];
   activateChatTab(nextTab.dataset.chatTab);
   nextTab.focus();
+});
+merchantSearchToggle.addEventListener("click", () => {
+  const shouldOpen = merchantSearchField.hidden;
+  merchantSearchField.hidden = !shouldOpen;
+  merchantSearchToggle.setAttribute("aria-expanded", String(shouldOpen));
+  if (shouldOpen) {
+    merchantSearchInput.focus();
+  } else {
+    merchantSearchInput.value = "";
+    filterMerchantListings();
+  }
+});
+merchantSearchInput.addEventListener("input", filterMerchantListings);
+merchantSearchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    merchantSearchToggle.click();
+    merchantSearchToggle.focus();
+  }
 });
 appendCountryOptions(document.querySelector("#initial-country-options"));
 updateShortcuts();
@@ -1307,3 +1411,8 @@ chatThread.addEventListener("click", (event) => {
 
 updateDemoFxBadge();
 updateSendButton();
+updateAppViewportHeight();
+window.addEventListener("resize", updateAppViewportHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", updateAppViewportHeight);
+}

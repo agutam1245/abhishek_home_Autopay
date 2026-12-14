@@ -11,7 +11,7 @@
     <title>Pay with UPI Abroad</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="static/upi-chatbot.css">
     <script src="static/upi-chatbot.js" defer></script>
   </head>
@@ -67,10 +67,23 @@
           </article>
         </div>
         <section class="merchant-panel" id="merchant-panel" role="tabpanel" aria-labelledby="merchant-tab" tabindex="0" hidden>
-          <div class="chat-shortcuts merchant-shortcuts" aria-label="Merchant and payment tools"></div>
+          <div class="merchant-tools">
+            <div class="chat-shortcuts merchant-shortcuts" aria-label="Merchant and payment tools"></div>
+            <button class="merchant-search-toggle" id="merchant-search-toggle" type="button" aria-label="Search merchant listings" aria-expanded="false" aria-controls="merchant-search-field">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"></circle>
+                <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+          <label class="merchant-search-field" id="merchant-search-field" hidden>
+            <span class="sr-only">Search names, addresses, or coordinates</span>
+            <input id="merchant-search-input" type="search" placeholder="Search names or coordinates" autocomplete="off">
+          </label>
           <div class="merchant-directory-content" id="merchant-directory-content">
             <p class="merchant-panel-empty">Choose a country in the Chat tab to view sample merchant names and directions.</p>
           </div>
+          <p class="merchant-search-empty" id="merchant-search-empty" role="status" hidden>No matching listings found.</p>
         </section>
 
         <div class="composer-dock">
